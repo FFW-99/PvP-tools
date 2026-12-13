@@ -270,7 +270,24 @@ function fill(tile, drill, direction) {
     placeDrillsAndBridges(tile, tiles, drill, direction);
 }
 
+function canFill(tile, drill) {
+    const prefix = drill === Blocks.mechanicalDrill ? "mechanical" : "pneumatic";
+    const maxTiles = Core.settings.getInt(prefix + "-drill-max-tiles", prefix === "mechanical" ? 200 : 150);
+    const minOres = Core.settings.getInt(prefix + "-drill-min-ores", 1);
+    const tiles = Util.getConnectedTiles(tile, maxTiles);
+    Util.expandArea(tiles, Math.floor(drill.size / 2));
+    const team = Vars.player.team();
+    const drop = tile.drop();
+    return tiles.some(function(t) {
+        if (!isDrillTile(t)) return false;
+        let found = Util.countOre(t, drill);
+        return found != null && found.key === drop && found.value >= minOres
+            && Util.canPlaceBlock(drill, team, t.x, t.y, 0);
+    });
+}
+
 module.exports = {
+    canFill: canFill,
     fill: fill,
     isDrillTile: isDrillTile,
     isBridgeTile: isBridgeTile

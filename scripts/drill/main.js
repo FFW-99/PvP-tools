@@ -25,6 +25,7 @@ const state = {
     laserDrillButton: null,
     blastDrillButton: null,
     plasmaBoreButton: null,
+    largeBoreButton: null,
     impactDrillButton: null,
     eruptionDrillButton: null
 };
@@ -249,6 +250,7 @@ function buildSelectTable() {
             state.tapSuppressFrame = Core.graphics.getFrameId() + 2;
             state.directionTable.visible = true;
             state.popupOpenedFrame = Core.graphics.getFrameId();
+            updateDirectionTable(DIRECTIONS);
             state.directionAction = guard("mechanical fill", function(dir) {
                 BridgeDrill.fill(state.selectedTile, Blocks.mechanicalDrill, dir);
             });
@@ -264,6 +266,7 @@ function buildSelectTable() {
             state.tapSuppressFrame = Core.graphics.getFrameId() + 2;
             state.directionTable.visible = true;
             state.popupOpenedFrame = Core.graphics.getFrameId();
+            updateDirectionTable(DIRECTIONS);
             state.directionAction = guard("pneumatic fill", function(dir) {
                 BridgeDrill.fill(state.selectedTile, Blocks.pneumaticDrill, dir);
             });
@@ -293,20 +296,27 @@ function buildSelectTable() {
     ).get();
     state.blastDrillButton.resizeImage(bSize);
 
-    state.plasmaBoreButton = state.selectTable.button(
-        new TextureRegionDrawable(Core.atlas.find("block-plasma-bore-full")),
-        Styles.defaulti,
-        run(guard("plasma button", function() {
-            state.selectTable.visible = false;
-            state.tapSuppressFrame = Core.graphics.getFrameId() + 2;
-            state.directionTable.visible = true;
-            state.popupOpenedFrame = Core.graphics.getFrameId();
-            state.directionAction = guard("plasma fill", function(dir) {
-                WallDrill.fill(state.selectedTile, Blocks.plasmaBore, dir);
-            });
-        }))
-    ).get();
-    state.plasmaBoreButton.resizeImage(bSize);
+    function wallButton(drill) {
+        let button = state.selectTable.button(
+            new TextureRegionDrawable(Core.atlas.find("block-" + drill.name + "-full")),
+            Styles.defaulti,
+            run(guard(drill.name + " button", function() {
+                state.selectTable.visible = false;
+                state.tapSuppressFrame = Core.graphics.getFrameId() + 2;
+                updateDirectionTable(wallDirections(drill, state.selectedTile));
+                state.directionTable.visible = true;
+                state.popupOpenedFrame = Core.graphics.getFrameId();
+                state.directionAction = guard(drill.name + " fill", function(dir) {
+                    WallDrill.fill(state.selectedTile, drill, dir);
+                });
+            }))
+        ).get();
+        button.resizeImage(bSize);
+        return button;
+    }
+
+    state.plasmaBoreButton = wallButton(Blocks.plasmaBore);
+    state.largeBoreButton = wallButton(Blocks.largePlasmaBore);
 
     state.impactDrillButton = state.selectTable.button(
         new TextureRegionDrawable(Core.atlas.find("block-impact-drill-full")),
@@ -335,43 +345,89 @@ function buildSelectTable() {
     Core.scene.root.addChildAt(0, state.selectTable);
 }
 
+const DIRECTIONS = [Direction.UP, Direction.LEFT, Direction.RIGHT, Direction.DOWN];
+
+function wallDirections(drill, tile) {
+    return DIRECTIONS.filter(function(d) {
+        return WallDrill.canFill(tile, drill, d);
+    });
+}
+
 function updateSelectTable() {
     if (state.selectedTile == null) return;
-    let bSize = getButtonSize();
-    let cellSize = bSize + 14;
+    let cellSize = getButtonSize() + 14;
+    let tile = state.selectedTile;
 
     state.selectTable.clearChildren();
 
-    if (Blocks.mechanicalDrill.environmentBuildable() && Blocks.mechanicalDrill.canMine(state.selectedTile)) {
-        state.selectTable.add(state.mechanicalDrillButton).size(cellSize);
+    function offer(button, drill, check) {
+        if (!drill.isPlaceable() || !drill.environmentBuildable()) return;
+        try {
+            if (check(drill)) state.selectTable.add(button).size(cellSize);
+        } catch (e) {
+            Log.err("[AutoDrill] check " + drill.name + ": " + e);
+        }
     }
-    if (Blocks.pneumaticDrill.environmentBuildable() && Blocks.pneumaticDrill.canMine(state.selectedTile)) {
-        state.selectTable.add(state.pneumaticDrillButton).size(cellSize);
+
+    function floor(filler) {
+        return function(drill) {
+            return drill.canMine(tile) && filler.canFill(tile, drill);
+        };
     }
-    if (Blocks.laserDrill.environmentBuildable() && Blocks.laserDrill.canMine(state.selectedTile)) {
-        state.selectTable.add(state.laserDrillButton).size(cellSize);
+
+    function wall(drill) {
+        return tile.wallDrop() != null && wallDirections(drill, tile).length > 0;
     }
-    if (Blocks.blastDrill.environmentBuildable() && Blocks.blastDrill.canMine(state.selectedTile)) {
-        state.selectTable.add(state.blastDrillButton).size(cellSize);
-    }
-    if (Blocks.plasmaBore.environmentBuildable()
-        && state.selectedTile.wallDrop() != null
-        && state.selectedTile.wallDrop().hardness <= Blocks.plasmaBore.tier) {
-        state.selectTable.add(state.plasmaBoreButton).size(cellSize);
-    }
-    if (Blocks.impactDrill.environmentBuildable() && Blocks.impactDrill.canMine(state.selectedTile)) {
-        state.selectTable.add(state.impactDrillButton).size(cellSize);
-    }
-    if (Blocks.eruptionDrill.environmentBuildable() && Blocks.eruptionDrill.canMine(state.selectedTile)) {
-        state.selectTable.add(state.eruptionDrillButton).size(cellSize);
-    }
+
+    offer(state.mechanicalDrillButton, Blocks.mechanicalDrill, floor(BridgeDrill));
+    offer(state.pneumaticDrillButton, Blocks.pneumaticDrill, floor(BridgeDrill));
+    offer(state.laserDrillButton, Blocks.laserDrill, floor(OptimizationDrill));
+    offer(state.blastDrillButton, Blocks.blastDrill, floor(OptimizationDrill));
+    offer(state.plasmaBoreButton, Blocks.plasmaBore, wall);
+    offer(state.largeBoreButton, Blocks.largePlasmaBore, wall);
+    offer(state.impactDrillButton, Blocks.impactDrill, floor(OptimizationDrill));
+    offer(state.eruptionDrillButton, Blocks.eruptionDrill, floor(OptimizationDrill));
 
     state.selectTable.pack();
 }
 
-function buildDirectionTable() {
+// Arrow buttons for the given directions, laid out as a cross.
+function updateDirectionTable(allowed) {
     let bSize = getButtonSize();
     let cellSize = bSize + 14;
+    state.directionTable.clearChildren();
+
+    function arrow(row, icon, direction) {
+        if (allowed.indexOf(direction) === -1) {
+            row.add().size(cellSize);
+            return;
+        }
+        row.button(icon, Styles.defaulti, run(function() {
+            state.tapSuppressFrame = Core.graphics.getFrameId() + 2;
+            if (state.directionAction != null) state.directionAction(direction);
+            state.directionTable.visible = false;
+        })).size(cellSize).get().resizeImage(bSize);
+    }
+
+    let row1 = state.directionTable.table().get();
+    arrow(row1, Icon.up, Direction.UP);
+    state.directionTable.row();
+
+    let row2 = state.directionTable.table().get();
+    arrow(row2, Icon.left, Direction.LEFT);
+    row2.button(Icon.cancel, Styles.defaulti, run(function() {
+        state.tapSuppressFrame = Core.graphics.getFrameId() + 2;
+        state.directionTable.visible = false;
+    })).size(cellSize).get().resizeImage(bSize);
+    arrow(row2, Icon.right, Direction.RIGHT);
+    state.directionTable.row();
+
+    let row3 = state.directionTable.table().get();
+    arrow(row3, Icon.down, Direction.DOWN);
+    state.directionTable.pack();
+}
+
+function buildDirectionTable() {
     state.directionTable = new Table(Styles.black3);
 
     state.directionTable.update(run(function() {
@@ -390,43 +446,8 @@ function buildDirectionTable() {
         state.directionTable.setPosition(v.x, v.y, Align.bottom);
     }));
 
-    let row1 = state.directionTable.table().get();
-    row1.button(Icon.up, Styles.defaulti, run(function() {
-        state.tapSuppressFrame = Core.graphics.getFrameId() + 2;
-        if (state.directionAction != null) state.directionAction(Direction.UP);
-        state.directionTable.visible = false;
-    })).size(cellSize).get().resizeImage(bSize);
-
-    state.directionTable.row();
-
-    let row2 = state.directionTable.table().get();
-    row2.button(Icon.left, Styles.defaulti, run(function() {
-        state.tapSuppressFrame = Core.graphics.getFrameId() + 2;
-        if (state.directionAction != null) state.directionAction(Direction.LEFT);
-        state.directionTable.visible = false;
-    })).size(cellSize).get().resizeImage(bSize);
-
-    row2.button(Icon.cancel, Styles.defaulti, run(function() {
-        state.tapSuppressFrame = Core.graphics.getFrameId() + 2;
-        state.directionTable.visible = false;
-    })).size(cellSize).get().resizeImage(bSize);
-
-    row2.button(Icon.right, Styles.defaulti, run(function() {
-        state.tapSuppressFrame = Core.graphics.getFrameId() + 2;
-        if (state.directionAction != null) state.directionAction(Direction.RIGHT);
-        state.directionTable.visible = false;
-    })).size(cellSize).get().resizeImage(bSize);
-
-    state.directionTable.row();
-
-    let row3 = state.directionTable.table().get();
-    row3.button(Icon.down, Styles.defaulti, run(function() {
-        state.tapSuppressFrame = Core.graphics.getFrameId() + 2;
-        if (state.directionAction != null) state.directionAction(Direction.DOWN);
-        state.directionTable.visible = false;
-    })).size(cellSize).get().resizeImage(bSize);
-
-    state.directionTable.pack();
+    updateDirectionTable(DIRECTIONS);
+    state.directionTable.visible = false;
     state.directionTable.act(0);
     Core.scene.root.addChildAt(0, state.directionTable);
 }

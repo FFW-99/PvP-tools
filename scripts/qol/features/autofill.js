@@ -25,12 +25,14 @@ let state = {
 	blockSettings: {},
 	categories: {},
 	fillPercent: 85,
-	coreReserve: 0
+	coreReserve: 300
 };
+// The block the player tapped: it is filled before everything else.
+let priorityBuild = null;
 for (let i = 0; i < CATEGORIES.length; i++) state.categories[CATEGORIES[i][0]] = CATEGORIES[i][2];
 
-function fillRatio() {
-	return state.fillPercent / 100;
+function fillRatio(build) {
+	return build === priorityBuild ? 1 : state.fillPercent / 100;
 }
 
 // Core stock that autofill is allowed to use (the reserve stays untouched).
@@ -283,7 +285,7 @@ function loadSettings() {
 		state.turretSelectionFetch = Core.settings.getBool('qol-autofill-turret-select-fetch', true);
 		state.storageAutofill = Core.settings.getBool('qol-autofill-storage-enabled', true);
 		state.fillPercent = Core.settings.getInt('pvp-autofill-percent', 85);
-		state.coreReserve = Core.settings.getInt('pvp-autofill-reserve', 0);
+		state.coreReserve = Core.settings.getInt('pvp-autofill-reserve2', 300);
 		for (let i = 0; i < CATEGORIES.length; i++) {
 			let c = CATEGORIES[i];
 			state.categories[c[0]] = Core.settings.getBool('pvp-autofill-cat-' + c[0], c[2]);
@@ -303,7 +305,7 @@ function saveSettings() {
 		Core.settings.put('qol-autofill-storage-enabled', new java.lang.Boolean(state.storageAutofill));
 		Core.settings.put('qol-autofill-blocks', String(JSON.stringify(state.blockSettings)));
 		Core.settings.put('pvp-autofill-percent', new java.lang.Integer(state.fillPercent));
-		Core.settings.put('pvp-autofill-reserve', new java.lang.Integer(state.coreReserve));
+		Core.settings.put('pvp-autofill-reserve2', new java.lang.Integer(state.coreReserve));
 		for (let i = 0; i < CATEGORIES.length; i++) {
 			let id = CATEGORIES[i][0];
 			Core.settings.put('pvp-autofill-cat-' + id, new java.lang.Boolean(state.categories[id]));
@@ -439,7 +441,23 @@ function initCache() {
 
 loadSettings();
 
+// Tap a block to fill it first, tap it again to cancel.
+Events.on(TapEvent, e => {
+	if (!state.enabled || e.player !== Vars.player || !e.tile || !e.tile.build) return;
+	if (Vars.control.input.block != null) return;
+	let b = e.tile.build;
+	if (b.team !== Vars.player.team()) return;
+	let info = getBlockInfo(b.block);
+	if (!info || !info.eligible) return;
+	initCache();
+	priorityBuild = priorityBuild === b ? null : b;
+	Vars.ui.hudfrag.showToast(priorityBuild
+		? 'Сначала заправляю: ' + b.block.localizedName
+		: 'Приоритет снят');
+});
+
 Events.on(WorldLoadEvent, () => {
+	priorityBuild = null;
 	currentlyFillingBuilding = null;
 	lastActionTime = 0;
 });
@@ -736,6 +754,9 @@ interceptor.add('af', autofillHandler);
 Events.run(Trigger.update, () => {
 	if (!state.enabled || !Vars.state.isGame()) return;
 	initCache();
+	if (priorityBuild && (!priorityBuild.isValid() || priorityBuild.team !== Vars.player.team())) {
+		priorityBuild = null;
+	}
 
 	let p = Vars.player;
 	let u = p.unit();
@@ -760,17 +781,19 @@ Events.run(Trigger.update, () => {
 		if (!b || b.team !== p.team() || !u.within(b, buildRange)) return;
 		if (!b.allowDeposit()) return;
 		let info = getBlockInfo(b.block);
-		if (!info || !info.eligible || !state.categories[info.category]) return;
+		if (!info || !info.eligible) return;
+		let chosen = b === priorityBuild;
+		if (!chosen && !state.categories[info.category]) return;
 
 		// While a turret is selected in hand, other blocks for autofill in range are ignored!
-		if (isTurretSelected && b.block !== selBlock) return;
+		if (!chosen && isTurretSelected && b.block !== selBlock) return;
 
 		let bSettings = state.blockSettings[info.name];
-		if (!bSettings || !bSettings.enabled) return;
+		if (!bSettings || (!chosen && !bSettings.enabled)) return;
 
 		let needsFilling = false;
 		if (info.isTurret) {
-			if (b.totalAmmo <= b.block.maxAmmo * fillRatio()) {
+			if (b.totalAmmo <= b.block.maxAmmo * fillRatio(b)) {
 				let ammoNames = (bSettings && bSettings.ammoPriority && bSettings.ammoPriority.length > 0) ? bSettings.ammoPriority : info.ammoTypes;
 				for (let j = 0; j < ammoNames.length; j++) {
 					let ammoName = ammoNames[j];
@@ -787,7 +810,7 @@ Events.run(Trigger.update, () => {
 			for (let i = 0; i < consumed.length; i++) {
 				let item = consumed[i];
 				let currentAmount = b.items ? b.items.get(item) : 0;
-				if (currentAmount < b.block.itemCapacity * fillRatio() && b.acceptItem(b, item)) {
+				if (currentAmount < b.block.itemCapacity * fillRatio(b) && b.acceptItem(b, item)) {
 					needsFilling = true;
 					break;
 				}
@@ -805,6 +828,8 @@ Events.run(Trigger.update, () => {
 			let bSettings = state.blockSettings[b.block.name];
 			let pA = aSettings ? aSettings.priority : 0;
 			let pB = bSettings ? bSettings.priority : 0;
+			if (a === priorityBuild) return -1;
+			if (b === priorityBuild) return 1;
 			if (pA !== pB) return pB - pA;
 			return u.dst2(a) - u.dst2(b);
 		});
@@ -866,7 +891,7 @@ Events.run(Trigger.update, () => {
 			let bestItem = null;
 
 		if (info && info.isTurret) {
-			if (t.totalAmmo < t.block.maxAmmo * fillRatio()) {
+			if (t.totalAmmo < t.block.maxAmmo * fillRatio(t)) {
 				let bSettings = state.blockSettings[t.block.name];
 				let ammoNames = (bSettings && bSettings.ammoPriority && bSettings.ammoPriority.length > 0) ? bSettings.ammoPriority : info.ammoTypes;
 				for (let j = 0; j < ammoNames.length; j++) {
@@ -889,7 +914,7 @@ Events.run(Trigger.update, () => {
 			for (let j = 0; j < allConsumed.length; j++) {
 				let it = allConsumed[j];
 				let currentAmt = t.items ? t.items.get(it) : 0;
-				if (currentAmt >= t.block.itemCapacity * fillRatio() || !t.acceptItem(t, it)) continue;
+				if (currentAmt >= t.block.itemCapacity * fillRatio(t) || !t.acceptItem(t, it)) continue;
 				if (hasItem && stack.item === it) {
 					bestItem = it;
 					break;
@@ -984,7 +1009,7 @@ Events.run(Trigger.update, () => {
 				let t = turretTargets[i];
 				let info = getBlockInfo(t.block);
 				if (!info || !info.isTurret) continue;
-				if (t.totalAmmo >= t.block.maxAmmo * fillRatio()) continue;
+				if (t.totalAmmo >= t.block.maxAmmo * fillRatio(t)) continue;
 
 				let bSettings = state.blockSettings[t.block.name];
 				let ammoNames = (bSettings && bSettings.ammoPriority && bSettings.ammoPriority.length > 0) ? bSettings.ammoPriority : info.ammoTypes;
@@ -1075,6 +1100,11 @@ Events.run(Trigger.update, () => {
 });
 
 Events.run(Trigger.draw, () => {
+	if (Vars.state.isGame() && state.enabled && priorityBuild && priorityBuild.isValid()) {
+		Draw.z(Layer.max);
+		Drawf.select(priorityBuild.x, priorityBuild.y, priorityBuild.block.size * 4 + 2, Color.scarlet);
+		Draw.reset();
+	}
 	if (!Vars.state.isGame() || !state.enabled || !state.drawOutline || !currentlyFillingBuilding) return;
 	let b = currentlyFillingBuilding;
 	if (b == null || b.dead || b.block == null) {

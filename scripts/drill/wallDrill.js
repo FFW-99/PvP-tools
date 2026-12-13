@@ -11,10 +11,28 @@
 //
 // A and B are plasma bores, ">>" is the duct that carries A's output into the
 // main line "|", and the beam node powers both bores.
+//
+// The large plasma bore (3x3) needs hydrogen, so its module is 3 tiles long:
+//
+//        v:  0    1       2..4   5    6
+//     u=0   wall  router  C      |    .
+//     u=1   wall  router  C      |    node
+//     u=2   wall  router  C      |    .
 
 const Util = require("pvp-tools/drill/util");
 
-const MODULE = 4;
+const LAYOUT_SMALL = {
+    period: 4,
+    bores: [{ du: 0, dv: 2 }, { du: 2, dv: 3 }],
+    line: 5,
+    node: 4
+};
+const LAYOUT_LARGE = {
+    period: 3,
+    bores: [{ du: 0, dv: 2 }],
+    line: 5,
+    node: 6
+};
 
 function rotationOf(x, y) {
     if (x === 1) return 0;
@@ -98,16 +116,16 @@ function traceWall(origin, f, n, item, maxLength) {
     return faces;
 }
 
-function fill(tile, drill, direction) {
+// Returns { plans, count, blocked } or { error } without placing anything.
+function compute(tile, drill, direction) {
     const item = tile.wallDrop();
-    if (item == null) return;
+    if (item == null || item.hardness > drill.tier) return { error: "Этот бур не берёт такую руду." };
 
     const team = Vars.player.team();
     const f = { x: direction.x | 0, y: direction.y | 0 };
     const n = findOpenSide(tile, direction);
     if (n == null) {
-        toast("Нет свободного места сбоку от стены. Выбери другое направление конвейера.");
-        return;
+        return { error: "Нет свободного места сбоку от стены. Выбери другое направление конвейера." };
     }
 
     const origin = { x: (tile.x | 0) + n.x * n.face, y: (tile.y | 0) + n.y * n.face };
@@ -131,6 +149,8 @@ function fill(tile, drill, direction) {
 
     const size = drill.size | 0;
     const range = drill.range | 0;
+    const layout = size === 3 ? LAYOUT_LARGE : LAYOUT_SMALL;
+    const period = layout.period;
     const boreRotation = rotationOf(-n.x, -n.y);
 
     function world(u, v) {
@@ -154,6 +174,8 @@ function fill(tile, drill, direction) {
             let gap = tileAt(g.x, g.y);
             if (gap == null || gap.solid()) return null;
         }
+        x += Math.floor((size - 1) / 2);
+        y += Math.floor((size - 1) / 2);
         let rows = 0;
         for (let i = 0; i < size; i++) {
             for (let d = 1; d <= range; d++) {
@@ -174,24 +196,18 @@ function fill(tile, drill, direction) {
     // Try every wall baseline and module phase, keep the most productive one.
     let best = null;
     bases.forEach(base => {
-        for (let phase = 0; phase < MODULE; phase++) {
+        for (let phase = 0; phase < period; phase++) {
             let bores = [];
             let score = 0;
-            for (let s = uMin - phase; s <= uMax; s += MODULE) {
-                let a = bore(s, base + 2);
-                let b = bore(s + 2, base + 3);
-                if (a != null) {
-                    a.first = true;
-                    a.s = s;
-                    bores.push(a);
-                    score += a.rows;
-                }
-                if (b != null) {
-                    b.first = false;
-                    b.s = s;
-                    bores.push(b);
-                    score += b.rows;
-                }
+            for (let s = uMin - phase; s <= uMax; s += period) {
+                layout.bores.forEach((part, index) => {
+                    let found = bore(s + part.du, base + part.dv);
+                    if (found == null) return;
+                    found.first = index === 0;
+                    found.s = s;
+                    bores.push(found);
+                    score += found.rows;
+                });
             }
             if (bores.length > 0 && (best == null || score > best.score)) {
                 best = { score: score, base: base, bores: bores };
@@ -199,8 +215,7 @@ function fill(tile, drill, direction) {
         }
     });
     if (best == null) {
-        toast("Здесь буры поставить нельзя: нужен отступ в 1 блок и свободное место.");
-        return;
+        return { error: "Здесь буры поставить нельзя: нужен отступ в 1 блок и свободное место." };
     }
 
     const base = best.base;
@@ -221,33 +236,56 @@ function fill(tile, drill, direction) {
     best.bores.forEach(b => plans.push(new BuildPlan(b.x, b.y, boreRotation, drill)));
 
     // main line, from the first feeding row to two tiles past the last one
+    const small = size !== 3;
     let from = 1000000;
     let to = -1000000;
     let firstModule = 1000000;
     let lastModule = -1000000;
     best.bores.forEach(b => {
-        from = Math.min(from, b.first ? b.s : b.s + 2);
-        to = Math.max(to, b.first ? b.s : b.s + 3);
+        from = Math.min(from, b.u);
+        to = Math.max(to, small && b.first ? b.u : b.u + size - 1);
         firstModule = Math.min(firstModule, b.s);
         lastModule = Math.max(lastModule, b.s);
     });
     for (let u = from; u <= to + 2; u++) {
-        add(Blocks.duct, world(u, base + 5), rotationOf(f.x, f.y));
+        add(Blocks.duct, world(u, base + layout.line), rotationOf(f.x, f.y));
     }
 
-    // short ducts of the A bores
-    best.bores.forEach(b => {
-        if (b.first) add(Blocks.duct, world(b.s, base + 4), rotationOf(n.x, n.y));
-    });
+    if (small) {
+        // short ducts of the A bores
+        best.bores.forEach(b => {
+            if (b.first) add(Blocks.duct, world(b.s, base + 4), rotationOf(n.x, n.y));
+        });
+    } else {
+        // hydrogen: a column of liquid routers in the gap along the wall
+        for (let u = from; u <= to; u++) {
+            add(Blocks.reinforcedLiquidRouter, world(u, base + 1), 0);
+        }
+    }
 
     // one beam node per module keeps the whole column in one power network
-    for (let s = firstModule; s <= lastModule; s += MODULE) {
-        add(Blocks.beamNode, world(s + 1, base + 4), 0);
+    for (let s = firstModule; s <= lastModule; s += period) {
+        add(Blocks.beamNode, world(s + 1, base + layout.node), 0);
     }
 
-    Util.commitPlans(plans);
-    toast("Плазменных буров: " + best.bores.length
-        + (blocked > 0 ? ". Мешают блоки: " + blocked + ", проверь конвейер" : ". Подведи ток к любому узлу"));
+    return { plans: plans, count: best.bores.length, blocked: blocked, large: !small };
+}
+
+function canFill(tile, drill, direction) {
+    return compute(tile, drill, direction).error === undefined;
+}
+
+function fill(tile, drill, direction) {
+    const result = compute(tile, drill, direction);
+    if (result.error !== undefined) {
+        toast(result.error);
+        return;
+    }
+    Util.commitPlans(result.plans);
+    toast("Плазменных буров: " + result.count
+        + (result.blocked > 0 ? ". Мешают блоки: " + result.blocked + ", проверь конвейер"
+            : result.large ? ". Подведи водород к маршрутизаторам и ток к узлу"
+                : ". Подведи ток к любому узлу"));
 }
 
 function toast(text) {
@@ -257,5 +295,6 @@ function toast(text) {
 }
 
 module.exports = {
+    canFill: canFill,
     fill: fill
 };

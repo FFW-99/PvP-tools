@@ -771,11 +771,7 @@ function placeConveyorRouting(selection, team, allPlans) {
     }
 }
 
-function fill(tile, drill, waterExtractorsAndPowerNodes) {
-    if (waterExtractorsAndPowerNodes === undefined) {
-        waterExtractorsAndPowerNodes = true;
-    }
-
+function findCandidates(tile, drill) {
     let team = Vars.player.team();
     let drillPrefix = getDrillSettingsPrefix(drill);
     let maxTiles = Core.settings.getInt(drillPrefix + "-drill-max-tiles", 100);
@@ -804,6 +800,21 @@ function fill(tile, drill, waterExtractorsAndPowerNodes) {
             bounds: Util.getBlockBounds(t.x, t.y, drillSize)
         });
     }
+
+    return candidates;
+}
+
+function canFill(tile, drill) {
+    return findCandidates(tile, drill).length > 0;
+}
+
+function fill(tile, drill, waterExtractorsAndPowerNodes) {
+    if (waterExtractorsAndPowerNodes === undefined) {
+        waterExtractorsAndPowerNodes = true;
+    }
+
+    let team = Vars.player.team();
+    let candidates = findCandidates(tile, drill);
 
     candidates.sort(function(a, b) {
         return b.count - a.count;
@@ -838,6 +849,7 @@ function fill(tile, drill, waterExtractorsAndPowerNodes) {
 }
 
 module.exports = {
+    canFill: canFill,
     fill: fill,
     recursiveMaxSearch: recursiveMaxSearch,
     placeConveyorRouting: placeConveyorRouting
