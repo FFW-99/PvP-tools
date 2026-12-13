@@ -1,0 +1,11 @@
+{
+    "name": "pvp-tools",
+    "displayName": "PvP-tools",
+    "author": "FFW (на основе QoL Control, extended UI, AutoDrill)",
+    "description": "Набор для PvP: автозаправка из ядра, автобуры, быстрые схемы, HP юнитов и весь QoL Control. Работает по сети (только клиент).",
+    "version": "1.0.0",
+    "minGameVersion": "159.5",
+    "hidden": true,
+    "main": "main.js",
+    "repo": "FFW-99/PvP-tools"
+}
