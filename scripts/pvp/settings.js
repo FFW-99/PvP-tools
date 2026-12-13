@@ -1,12 +1,13 @@
 // One "PvP-tools" entry in the game settings; every part opens from inside it.
 const sections = {};
 
-// The order of the buttons on the screen.
+// The order of the buttons on the screen. Icons are names: the game loads
+// them only after mod scripts have run.
 const ORDER = [
-	['autofill', 'Автозаправка', Icon.download],
-	['drill', 'Автобур', Icon.production],
-	['eui', 'extended UI (схемы, HP)', Icon.paste],
-	['qol', 'QoL Control', Icon.logic],
+	['autofill', 'Автозаправка', 'download'],
+	['drill', 'Автобур', 'production'],
+	['eui', 'extended UI (схемы, HP)', 'paste'],
+	['qol', 'QoL Control', 'logic'],
 ];
 
 function register(id, open) {
@@ -31,8 +32,9 @@ if (!Vars.headless) {
 			'PvP-tools',
 			new TextureRegionDrawable(Core.atlas.find('pvp-tools-logo')),
 			cons(table => {
+				try {
 				ORDER.forEach(entry => {
-					table.button(entry[1], entry[2], Styles.defaultt, run(() => {
+					table.button(entry[1], Icon[entry[2]], Styles.defaultt, run(() => {
 						let open = sections[entry[0]];
 						if (open) {
 							open();
@@ -41,6 +43,9 @@ if (!Vars.headless) {
 						}
 					})).size(320, 56).pad(4).row();
 				});
+				} catch (err) {
+					Log.err('[PvP-tools] settings screen: ' + err);
+				}
 			})
 		);
 	}));
