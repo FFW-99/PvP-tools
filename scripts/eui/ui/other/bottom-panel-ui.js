@@ -88,13 +88,6 @@ function buildTable() {
         b.setChecked(interactCore);
     }).get().resizeImage(32*0.8);
 
-    buttonTable.button(Icon.box, Styles.clearTogglei, () => {
-        fillBuildings = !fillBuildings;
-        Core.settings.put("eui-auto-fill", fillBuildings);
-    }).tooltip(Core.bundle.get("interaction-settings.button.auto-fill.tooltip")).update(b => {
-        b.setChecked(fillBuildings);
-    }).get().resizeImage(32*0.8);
-
     buttonTable.button(iconsUtil.getByName(selectedUnit), Styles.cleari, () => {
         selectUnitDialog.show();
     }).tooltip(Core.bundle.get("interaction-settings.button.auto-unit.tooltip")).get().resizeImage(32*0.8);
