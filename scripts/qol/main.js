@@ -68,6 +68,7 @@ if (oldExtend) {
 }
 
 const logger = require('pvp-tools/qol/core/logger');
+const pvpSettings = require('pvp-tools/pvp/settings');
 const settingsUI = require('pvp-tools/qol/core/settings-ui');
 
 let defaultSettings = {};
@@ -170,9 +171,9 @@ if (!Vars.headless) {
 	Events.on(
 		ClientLoadEvent,
 		cons((e) => {
-			Vars.ui.settings.addCategory(
+			pvpSettings.registerTable(
+				'qol',
 				'QoL Control',
-				Icon.logic,
 				cons((table) => {
 					table
 						.add('[accent]QoL Control Settings[]')

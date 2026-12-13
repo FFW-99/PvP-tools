@@ -1,5 +1,6 @@
 "use strict";
 
+const pvpSettings = require("pvp-tools/pvp/settings");
 const Direction = require("pvp-tools/drill/direction");
 const BridgeDrill = require("pvp-tools/drill/bridgeDrill");
 const OptimizationDrill = require("pvp-tools/drill/optimizationDrill");
@@ -217,11 +218,7 @@ function registerSettings() {
         })).margin(14).width(240).pad(6);
     });
 
-    Vars.ui.settings.addCategory(
-        bundle.get("auto-drill.settings.title"),
-        new TextureRegionDrawable(Core.atlas.find("pvp-tools-logo")),
-        builder
-    );
+    pvpSettings.registerTable("drill", bundle.get("auto-drill.settings.title"), builder);
 }
 
 function buildSelectTable() {

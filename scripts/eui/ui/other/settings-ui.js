@@ -1,9 +1,6 @@
+const pvpSettings = require("pvp-tools/pvp/settings");
+
 Events.on(EventType.ClientLoadEvent, () => {
-    Vars.ui.settings.addCategory("@eui.name", t => {
-        t.row();
-        t.button(Core.bundle.get("eui.name"), Styles.defaultt, () => extendedUIDialogSettings.show()).width(240).height(50);
-    })
-    
     const extendedUIDialogSettings = new BaseDialog(Core.bundle.get("eui.settings"));
     extendedUIDialogSettings.addCloseButton();
     extendedUIDialogSettings.buttons.defaults().size(240, 60);
@@ -47,4 +44,5 @@ Events.on(EventType.ClientLoadEvent, () => {
         return contentTable;
     })());
     global.eui.settings = extendedUIDialogSettings;
+    pvpSettings.register("eui", () => extendedUIDialogSettings.show());
 });
