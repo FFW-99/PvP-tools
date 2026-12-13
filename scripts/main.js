@@ -1,4 +1,7 @@
 // PvP-tools by FFW. Each part is loaded separately so one failure does not stop the rest.
+// Loaded first so that parts loaded later get it from the require cache.
+require('pvp-tools/pvp/i18n');
+
 const parts = ['qol/main', 'eui/main', 'drill/main', 'pvp/hud'];
 
 parts.forEach(part => {
