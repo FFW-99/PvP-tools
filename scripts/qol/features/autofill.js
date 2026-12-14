@@ -54,6 +54,7 @@ function withdraw(p, build, item, amount) {
 
 const DELAY_MS = 200;
 let lastActionTime = 0;
+let lastScanTime = 0;
 let cacheInitialized = false;
 let currentlyFillingBuilding = null;
 
@@ -460,6 +461,7 @@ Events.on(WorldLoadEvent, () => {
 	priorityBuild = null;
 	currentlyFillingBuilding = null;
 	lastActionTime = 0;
+	lastScanTime = 0;
 });
 
 // Shared list dialog: an ordered list of items with an on/off toggle per
@@ -763,7 +765,9 @@ Events.run(Trigger.update, () => {
 	if (!u || u.dead || u.type.itemCapacity <= 0) return;
 
 	let now = Time.millis();
-	if (now - lastActionTime < DELAY_MS) return;
+	// Scanning every building each frame costs FPS, five times a second is enough.
+	if (now - lastActionTime < DELAY_MS || now - lastScanTime < DELAY_MS) return;
+	lastScanTime = now;
 
 	// The server only allows item actions within itemTransferRange.
 	let buildRange = Vars.itemTransferRange - 4;
