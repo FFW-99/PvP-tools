@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const { notify } = require('pvp-tools/qol/core/logger');
 const interceptor = require('pvp-tools/qol/core/interceptor');
 
@@ -64,9 +65,9 @@ const fTime = (ms) => {
 };
 
 const fConf = (v, b) => {
-	if (v == null) return 'no config';
+	if (v == null) return L10n('no config', 'без настроек');
 	if (b && (b.name.indexOf('node') !== -1 || b.name.indexOf('power') !== -1))
-		return 'connections';
+		return L10n('connections', 'соединения');
 	if (v instanceof Item || v instanceof Liquid || v instanceof Block)
 		return v.emoji();
 	if (v instanceof java.lang.Integer) return String(v);
@@ -75,9 +76,9 @@ const fConf = (v, b) => {
 		return b &&
 			(b.name.indexOf('processor') !== -1 ||
 				b.name.indexOf('logic') !== -1)
-			? 'code changed'
-			: 'array changed';
-	return 'changed';
+			? L10n('code changed', 'код изменён')
+			: L10n('array changed', 'массив изменён');
+	return L10n('changed', 'изменено');
 };
 
 const getConfig = (b) => {
@@ -232,7 +233,7 @@ const wLog = (f) => {
 			')\n';
 		// Append full trace info if available
 		if (traceStore[id] && traceStore[id].lines) {
-			out += '  [Trace] ';
+			out += L10n('  [Trace] ', '  [Трейс] ');
 			out += traceStore[id].lines.join(' | ') + '\n';
 		}
 		lgs.forEach((l) => {
@@ -264,7 +265,7 @@ const wLog = (f) => {
 				' | ' +
 				l.act +
 				' | ' +
-				(l.b ? l.b.name : 'unknown') +
+				(l.b ? l.b.name : L10n('unknown', 'неизвестно')) +
 				rStr +
 				displayConf +
 				' | ' +
@@ -277,7 +278,7 @@ const wLog = (f) => {
 	}
 
 	if (chatLogs.length > 0) {
-		out += '=== CHAT LOGS ===\n';
+		out += L10n('=== CHAT LOGS ===\n', '=== ЛОГИ ЧАТА ===\n');
 		chatLogs.forEach((c) => {
 			out +=
 				fTime(c.time) +
@@ -317,7 +318,7 @@ const showLogs = (fName) => {
 	let selName = fName || null; // player name (used for drawName filter)
 	let selTeam = null;   // team name filter
 
-	let d = new BaseDialog('[accent]Logger[]');
+	let d = new BaseDialog(L10n('[accent]Logger[]', '[accent]Логгер[]'));
 	d.addCloseButton();
 
 	// ── Outer layout: left panel (players) + right panel (log entries) ──────
@@ -335,7 +336,7 @@ const showLogs = (fName) => {
 		// Title
 		let titleStr = selId !== null
 			? ('[accent]' + (selName || selId) + '[]')
-			: (selTeam ? '[accent]Team: ' + selTeam + '[]' : '[accent]All players[]');
+			: (selTeam ? L10n('[accent]Team: ', '[accent]Команда: ') + selTeam + '[]' : L10n('[accent]All players[]', '[accent]Все игроки[]'));
 		rightTable.add(titleStr).left().padLeft(6).padTop(4).row();
 		rightTable.add(new Table(Styles.black8)).growX().height(1).pad(2).row();
 
@@ -360,10 +361,10 @@ const showLogs = (fName) => {
 			if (traceStore[id]) {
 				let ts = traceStore[id];
 				let tAge = Math.floor((Date.now() - ts.time) / 1000);
-				let ageStr = tAge < 60 ? tAge + 's ago' : Math.floor(tAge / 60) + 'm ago';
+				let ageStr = tAge < 60 ? tAge + L10n('s ago', 'с назад') : Math.floor(tAge / 60) + L10n('m ago', 'м назад');
 				let traceRow = new Table(Styles.black3);
 				traceRow.margin(2).left();
-				traceRow.add('[accent]⬡ Trace [gray](' + ageStr + ')[]').left().padLeft(4).padTop(2).row();
+				traceRow.add(L10n('[accent]⬡ Trace [gray](', '[accent]⬡ Трейс [gray](') + ageStr + ')[]').left().padLeft(4).padTop(2).row();
 				ts.lines.forEach(function(line) {
 					if (line.length > 0) traceRow.add('[lightgrey]  ' + line + '[]').left().padLeft(8).row();
 				});
@@ -392,7 +393,7 @@ const showLogs = (fName) => {
 			});
 		}
 
-		if (!hasAny) logTable.add('[gray]No logs' + (selId || selTeam ? ' for selection' : '') + '.').padLeft(4).row();
+		if (!hasAny) logTable.add(L10n('[gray]No logs', '[gray]Нет логов') + (selId || selTeam ? L10n(' for selection', ' для выбранного') : '') + '.').padLeft(4).row();
 
 		let scrollH = Math.max(200, Core.graphics.getHeight() * 0.6);
 		let scrollW = Math.max(300, Core.graphics.getWidth() * 0.6);
@@ -404,9 +405,9 @@ const showLogs = (fName) => {
 
 		// Revert (only when a specific player is selected)
 		if (selId !== null) {
-			actRow.button('[accent]⟲ Revert[]', Styles.cleart, function() {
+			actRow.button(L10n('[accent]⟲ Revert[]', '[accent]⟲ Откатить[]'), Styles.cleart, function() {
 				let u = Vars.player.unit(), cnt = 0;
-				if (!u || !u.canBuild()) { notify('[scarlet]Cannot build right now.'); return; }
+				if (!u || !u.canBuild()) { notify(L10n('[scarlet]Cannot build right now.', '[scarlet]Сейчас нельзя строить.')); return; }
 				let lgs = logs[selId];
 				if (!lgs) return;
 				lgs.forEach((l) => {
@@ -433,7 +434,7 @@ const showLogs = (fName) => {
 						}
 					}
 				});
-				notify('[green]Reverted [accent]' + cnt + '[green] actions.');
+				notify(L10n('[green]Reverted [accent]', '[green]Отменено [accent]') + cnt + L10n('[green] actions.', '[green] действий.'));
 			}).size(180, 40);
 		}
 
@@ -441,26 +442,26 @@ const showLogs = (fName) => {
 		// drawName must be player NAME (used by updateCachedDraws to filter logs[id][0].n)
 		let mapTarget = selName || '';
 		actRow.button(
-			drawName === mapTarget ? '[scarlet]Hide map[]' : '[accent]Show on map[]',
+			drawName === mapTarget ? L10n('[scarlet]Hide map[]', '[scarlet]Скрыть с карты[]') : L10n('[accent]Show on map[]', '[accent]Показать на карте[]'),
 			Styles.cleart,
 			function() {
 				if (drawName !== null && drawName === mapTarget) {
 					drawName = null;
-					notify('[lightgrey]Map drawing [scarlet]OFF');
+					notify(L10n('[lightgrey]Map drawing [scarlet]OFF', '[lightgrey]Отрисовка на карте [scarlet]ВЫКЛ'));
 				} else {
 					drawName = mapTarget;
-					notify('[lightgrey]Drawing ' + (selName || 'all players') + ' on map');
+					notify(L10n('[lightgrey]Drawing ', '[lightgrey]Показ: ') + (selName || L10n('all players', 'все игроки')) + L10n(' on map', ' на карте'));
 				}
 				buildRight();
 			}
 		).size(160, 40);
 
 		// Save
-		actRow.button('[lightgrey]Save log[]', Styles.cleart, function() {
+		actRow.button(L10n('[lightgrey]Save log[]', '[lightgrey]Сохранить лог[]'), Styles.cleart, function() {
 			flushAll();
 			let hasLogs = false;
 			for (let id in logs) if (logs[id].length) { hasLogs = true; break; }
-			if (!hasLogs) { notify('[scarlet]No logs to save.'); return; }
+			if (!hasLogs) { notify(L10n('[scarlet]No logs to save.', '[scarlet]Нет логов для сохранения.')); return; }
 			let dt = new Date();
 			let fn = 'log_' + dt.getFullYear() + '-' + (dt.getMonth()+1) + '-' + dt.getDate() +
 				'_' + dt.getHours() + '-' + dt.getMinutes() + '-' + dt.getSeconds() + '.txt';
@@ -471,35 +472,35 @@ const showLogs = (fName) => {
 				try {
 					d.mkdirs();
 				} catch (e) {
-					notify('[scarlet]Failed to create directory: ' + e.message);
+					notify(L10n('[scarlet]Failed to create directory: ', '[scarlet]Не удалось создать папку: ') + e.message);
 					return;
 				}
 			}
 			try {
 				wLog(f);
-				notify('[lightgrey]Saved to ' + f.absolutePath());
+				notify(L10n('[lightgrey]Saved to ', '[lightgrey]Сохранено в ') + f.absolutePath());
 				if (Vars.platform) {
 					try {
 						Vars.platform.exportFile(f);
 					} catch (pe) {}
 				}
 			} catch (e) {
-				notify('[scarlet]Failed to write file: ' + e.message);
+				notify(L10n('[scarlet]Failed to write file: ', '[scarlet]Не удалось записать файл: ') + e.message);
 			}
 		}).size(120, 40);
 
-		actRow.button('[accent]Path[]', Styles.cleart, function() {
+		actRow.button(L10n('[accent]Path[]', '[accent]Путь[]'), Styles.cleart, function() {
 			let currentPath = Core.settings.getString('qol-logger-custom-save-path', '');
 			if (!currentPath) {
 				currentPath = Core.settings.getDataDirectory().child('qol').absolutePath();
 			}
-			Vars.ui.showTextInput('Log Save Path', 'Enter folder path:', currentPath, (text) => {
+			Vars.ui.showTextInput(L10n('Log Save Path', 'Путь сохранения логов'), L10n('Enter folder path:', 'Введите путь к папке:'), currentPath, (text) => {
 				if (text !== null) {
 					let trimText = String(text).trim();
 					if (trimText === '') {
 						Core.settings.remove('qol-logger-custom-save-path');
 						Core.settings.forceSave();
-						notify('[green]Save path reset to default QoL directory.');
+						notify(L10n('[green]Save path reset to default QoL directory.', '[green]Путь сохранения сброшен на стандартную папку QoL.'));
 					} else {
 						try {
 							let resolved = resolvePath(trimText);
@@ -510,12 +511,12 @@ const showLogs = (fName) => {
 							if (testDir.exists() && testDir.isDirectory()) {
 								Core.settings.put('qol-logger-custom-save-path', trimText);
 								Core.settings.forceSave();
-								notify('[green]Save path set to: [white]' + trimText);
+								notify(L10n('[green]Save path set to: [white]', '[green]Путь сохранения: [white]') + trimText);
 							} else {
-								notify('[scarlet]Invalid folder path or cannot create directory.');
+								notify(L10n('[scarlet]Invalid folder path or cannot create directory.', '[scarlet]Неверный путь к папке или её нельзя создать.'));
 							}
 						} catch (err) {
-							notify('[scarlet]Error: ' + err.message);
+							notify(L10n('[scarlet]Error: ', '[scarlet]Ошибка: ') + err.message);
 						}
 					}
 				}
@@ -533,7 +534,7 @@ const showLogs = (fName) => {
 
 		// Logger ON/OFF toggle
 		leftTable.button(
-			enabled ? '[green]Logger ON[]' : '[scarlet]Logger OFF[]',
+			enabled ? L10n('[green]Logger ON[]', '[green]Логгер ВКЛ[]') : L10n('[scarlet]Logger OFF[]', '[scarlet]Логгер ВЫКЛ[]'),
 			Styles.cleart,
 			function() {
 				enabled = !enabled;
@@ -548,7 +549,7 @@ const showLogs = (fName) => {
 						}
 					});
 				} else { drawName = null; }
-				notify('[lightgrey]Logger ' + (enabled ? '[green]ON' : '[scarlet]OFF'));
+				notify(L10n('[lightgrey]Logger ', '[lightgrey]Логгер ') + (enabled ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 				buildLeft();
 			}
 		).growX().height(38).row();
@@ -556,7 +557,7 @@ const showLogs = (fName) => {
 		leftTable.add(new Table(Styles.black8)).growX().height(1).pad(3).row();
 
 		// "All" button
-		let allBtn = leftTable.button('[white]All players[]', Styles.cleart, function() {
+		let allBtn = leftTable.button(L10n('[white]All players[]', '[white]Все игроки[]'), Styles.cleart, function() {
 			selId = null; selName = null; selTeam = null; buildRight();
 		}).growX().height(36).get();
 		allBtn.getLabel().setAlignment(Packages.arc.util.Align.left);
@@ -591,12 +592,12 @@ const showLogs = (fName) => {
 		}
 
 		if (Object.keys(teams).length === 0) {
-			leftTable.add('[gray]No data yet').padLeft(8).row();
+			leftTable.add(L10n('[gray]No data yet', '[gray]Данных пока нет')).padLeft(8).row();
 		}
 
 		// Chat logs button
 		leftTable.add(new Table(Styles.black8)).growX().height(1).pad(3).row();
-		leftTable.button('[lightgrey]Chat logs[]', Styles.cleart, function() { showChatLogs(); }).growX().height(36).row();
+		leftTable.button(L10n('[lightgrey]Chat logs[]', '[lightgrey]Логи чата[]'), Styles.cleart, function() { showChatLogs(); }).growX().height(36).row();
 	}
 
 	buildLeft();
@@ -611,12 +612,12 @@ const showLogs = (fName) => {
 	d.show();
 };
 const showChatLogs = () => {
-	let d = new BaseDialog('Chat Logs');
+	let d = new BaseDialog(L10n('Chat Logs', 'Логи чата'));
 	d.addCloseButton();
 	let t = new Table();
 
 	if (chatLogs.length === 0) {
-		t.add('[lightgrey]No chat logs recorded.').row();
+		t.add(L10n('[lightgrey]No chat logs recorded.', '[lightgrey]Записей чата нет.')).row();
 	} else {
 		chatLogs.forEach((c) => {
 			t.add(
@@ -665,7 +666,7 @@ Events.on(BlockBuildEndEvent, (e) => {
 	if (e.breaking) {
 		let s = shadowMap[k],
 			b = s ? s.b : Blocks.air,
-			cStr = s ? fConf(s.c, b) : 'no config';
+			cStr = s ? fConf(s.c, b) : L10n('no config', 'без настроек');
 		if (
 			!b ||
 			b.name === 'air' ||
@@ -700,7 +701,7 @@ Events.on(BlockBuildEndEvent, (e) => {
 		)
 			return;
 		let r = e.tile.build ? e.tile.build.rotation : 0;
-		let cStr = c != null ? fConf(c, b) : 'no config';
+		let cStr = c != null ? fConf(c, b) : L10n('no config', 'без настроек');
 		setShadow(ct, b, c, r);
 		addLog(p.id, p.n, p.t, act, b, cStr, c, r, ct.x, ct.y);
 	}
@@ -714,7 +715,7 @@ Events.on(ConfigEvent, (e) => {
 		k = e.tile.tile.x + ',' + e.tile.tile.y,
 		s = shadowMap[k];
 	let oldC = s ? s.c : null;  // capture OLD config before overwriting
-	let oStr = s ? fConf(oldC, b) : 'unknown',
+	let oStr = s ? fConf(oldC, b) : L10n('unknown', 'неизвестно'),
 		nStr = fConf(e.value, b);
 	let r = s ? s.r : e.tile.rotation;
 	if (s) s.c = e.value;
@@ -786,7 +787,7 @@ Events.on(PayloadDropEvent, (e) => {
 	if (!p) return;
 	let b = e.build.block,
 		c = getConfig(e.build),
-		cStr = c != null ? fConf(c, b) : 'no config';
+		cStr = c != null ? fConf(c, b) : L10n('no config', 'без настроек');
 	setShadow(e.build.tile, b, c, e.build.rotation);
 	addLog(
 		p.id,
@@ -1029,7 +1030,7 @@ Events.run(Trigger.update, () => {
 				chatLogs.push({
 					time: Date.now(),
 					n: p.name,
-					msg: '[green]Joined the server',
+					msg: L10n('[green]Joined the server', '[green]Зашёл на сервер'),
 				});
 				try {
 					if (!failTraces[p.id]) {
@@ -1047,7 +1048,7 @@ Events.run(Trigger.update, () => {
 				chatLogs.push({
 					time: Date.now(),
 					n: knownPlayers[p.id],
-					msg: '[accent]Changed name to [white]' + p.name,
+					msg: L10n('[accent]Changed name to [white]', '[accent]Сменил имя на [white]') + p.name,
 				});
 			}
 		});
@@ -1057,7 +1058,7 @@ Events.run(Trigger.update, () => {
 				chatLogs.push({
 					time: Date.now(),
 					n: knownPlayers[id],
-					msg: '[scarlet]Left the server',
+					msg: L10n('[scarlet]Left the server', '[scarlet]Вышел с сервера'),
 				});
 			}
 		}
@@ -1244,7 +1245,7 @@ interceptor.add('log', (args) => {
 				}
 			});
 		} else drawName = null;
-		notify('[lightgrey]Logger ' + (enabled ? '[green]ON' : '[scarlet]OFF'));
+		notify(L10n('[lightgrey]Logger ', '[lightgrey]Логгер ') + (enabled ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 	} else if (sub === 'status') {
 		let tot = 0,
 			pls = [];
@@ -1254,14 +1255,14 @@ interceptor.add('log', (args) => {
 				pls.push(logs[id][0].n);
 			}
 		notify(
-			'[accent]Logger Status\n[lightgrey]Enabled: ' +
-				(enabled ? '[green]Yes' : '[scarlet]No') +
-				'\n[lightgrey]Logs: [accent]' +
+			L10n('[accent]Logger Status\n[lightgrey]Enabled: ', '[accent]Состояние логгера\n[lightgrey]Включён: ') +
+				(enabled ? L10n('[green]Yes', '[green]Да') : L10n('[scarlet]No', '[scarlet]Нет')) +
+				L10n('\n[lightgrey]Logs: [accent]', '\n[lightgrey]Логи: [accent]') +
 				tot +
-				'\n[lightgrey]Chat msgs: [accent]' +
+				L10n('\n[lightgrey]Chat msgs: [accent]', '\n[lightgrey]Сообщений чата: [accent]') +
 				chatLogs.length +
-				'\n[lightgrey]Players: [white]' +
-				(pls.length ? pls.join('[lightgrey], [white]') : 'None')
+				L10n('\n[lightgrey]Players: [white]', '\n[lightgrey]Игроки: [white]') +
+				(pls.length ? pls.join('[lightgrey], [white]') : L10n('None', 'Нет'))
 		);
 	} else if (sub === 'chat') {
 		showChatLogs();
@@ -1269,22 +1270,22 @@ interceptor.add('log', (args) => {
 		let target = args[2] || '';
 		if (drawName !== null && (target === '' || drawName === target)) {
 			drawName = null;
-			notify('[lightgrey]Map drawing [scarlet]OFF');
+			notify(L10n('[lightgrey]Map drawing [scarlet]OFF', '[lightgrey]Отрисовка на карте [scarlet]ВЫКЛ'));
 		} else {
 			drawName = target;
 			notify(
-				'[lightgrey]Drawing logs for ' +
-					(target ? '[accent]' + target : '[accent]all')
+				L10n('[lightgrey]Drawing logs for ', '[lightgrey]Отрисовка логов: ') +
+					(target ? '[accent]' + target : L10n('[accent]all', '[accent]все'))
 			);
 		}
 	} else if (sub === 'revert') {
 		let tName = args[2];
 		if (!tName)
-			return notify('[scarlet]Specify player: !log revert <name>');
+			return notify(L10n('[scarlet]Specify player: !log revert <name>', '[scarlet]Укажите игрока: !log revert <name>'));
 		let u = Vars.player.unit(),
 			cnt = 0;
 		if (!u || !u.canBuild())
-			return notify('[scarlet]Cannot build right now.');
+			return notify(L10n('[scarlet]Cannot build right now.', '[scarlet]Сейчас нельзя строить.'));
 		for (let id in logs) {
 			let lgs = logs[id];
 			if (
@@ -1317,7 +1318,7 @@ interceptor.add('log', (args) => {
 				}
 			});
 		}
-		notify('[green]Reverted [accent]' + cnt + ' [green]blocks.');
+		notify(L10n('[green]Reverted [accent]', '[green]Отменено [accent]') + cnt + L10n(' [green]blocks.', ' [green]блоков.'));
 	} else if (sub === 'save') {
 		flushAll();
 		let hasLogs = false;
@@ -1328,7 +1329,7 @@ interceptor.add('log', (args) => {
 			}
 		}
 		if (!hasLogs && chatLogs.length === 0)
-			return notify('[scarlet]No logs to save.');
+			return notify(L10n('[scarlet]No logs to save.', '[scarlet]Нет логов для сохранения.'));
 		let dt = new Date(),
 			fn =
 				'log_' +
@@ -1352,34 +1353,34 @@ interceptor.add('log', (args) => {
 			try {
 				d.mkdirs();
 			} catch (e) {
-				return notify('[scarlet]Failed to create directory: ' + e.message);
+				return notify(L10n('[scarlet]Failed to create directory: ', '[scarlet]Не удалось создать папку: ') + e.message);
 			}
 		}
 		try {
 			wLog(f);
-			notify('[lightgrey]Saved to ' + f.absolutePath());
+			notify(L10n('[lightgrey]Saved to ', '[lightgrey]Сохранено в ') + f.absolutePath());
 			if (Vars.platform) {
 				try {
 					Vars.platform.exportFile(f);
 				} catch (pe) {}
 			}
 		} catch (e) {
-			notify('[scarlet]Failed to save logs: ' + e.message);
+			notify(L10n('[scarlet]Failed to save logs: ', '[scarlet]Не удалось сохранить логи: ') + e.message);
 		}
 	} else if (sub === 'path' || sub === 'savepath') {
 		let pathArg = args.slice(2).join(' ').trim();
 		if (pathArg === '') {
 			let currentPath = Core.settings.getString('qol-logger-custom-save-path', '');
 			if (currentPath) {
-				notify('[lightgrey]Current save path: [accent]' + currentPath);
+				notify(L10n('[lightgrey]Current save path: [accent]', '[lightgrey]Текущий путь сохранения: [accent]') + currentPath);
 			} else {
 				let defPath = Core.settings.getDataDirectory().child('qol').absolutePath();
-				notify('[lightgrey]Current save path: [accent]' + defPath + ' [gray](default)');
+				notify(L10n('[lightgrey]Current save path: [accent]', '[lightgrey]Текущий путь сохранения: [accent]') + defPath + L10n(' [gray](default)', ' [gray](по умолчанию)'));
 			}
 		} else if (pathArg.toLowerCase() === 'reset' || pathArg.toLowerCase() === 'clear') {
 			Core.settings.remove('qol-logger-custom-save-path');
 			Core.settings.forceSave();
-			notify('[green]Save path reset to default QoL directory.');
+			notify(L10n('[green]Save path reset to default QoL directory.', '[green]Путь сохранения сброшен на стандартную папку QoL.'));
 		} else {
 			try {
 				let resolved = resolvePath(pathArg);
@@ -1390,12 +1391,12 @@ interceptor.add('log', (args) => {
 				if (testDir.exists() && testDir.isDirectory()) {
 					Core.settings.put('qol-logger-custom-save-path', pathArg);
 					Core.settings.forceSave();
-					notify('[green]Save path set to: [white]' + pathArg);
+					notify(L10n('[green]Save path set to: [white]', '[green]Путь сохранения: [white]') + pathArg);
 				} else {
-					notify('[scarlet]Invalid path or directory cannot be created.');
+					notify(L10n('[scarlet]Invalid path or directory cannot be created.', '[scarlet]Неверный путь или папку нельзя создать.'));
 				}
 			} catch (err) {
-				notify('[scarlet]Error: ' + err.message);
+				notify(L10n('[scarlet]Error: ', '[scarlet]Ошибка: ') + err.message);
 			}
 		}
 	} else if (sub === 'help') {

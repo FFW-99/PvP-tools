@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
 
@@ -131,23 +132,23 @@ interceptor.add('mute', (args) => {
 
 	if (cmd === 'list') {
 		if (muted.length === 0) {
-			notify('[lightgray]Mute list is empty');
+			notify(L10n('[lightgray]Mute list is empty', '[lightgray]Список заглушённых пуст'));
 		} else {
 			let listStr = muted
 				.map(
 					(m) =>
 						(m.type === 'exact'
-							? '[lightgrey][Exact][]'
-							: '[lightgrey][Partial][]') +
+							? L10n('[lightgrey][Exact][]', '[lightgrey][Точно][]')
+							: L10n('[lightgrey][Partial][]', '[lightgrey][Частично][]')) +
 						' [white]' +
 						m.value
 				)
 				.join('\n');
-			notify('[accent]Muted players:\n' + listStr);
+			notify(L10n('[accent]Muted players:\n', '[accent]Заглушённые игроки:\n') + listStr);
 		}
 	} else if (cmd === 'add') {
 		if (!target) {
-			notify('[scarlet]Specify a player name part');
+			notify(L10n('[scarlet]Specify a player name part', '[scarlet]Укажите часть имени игрока'));
 			return;
 		}
 
@@ -165,33 +166,33 @@ interceptor.add('mute', (args) => {
 			) {
 				muted.push({ type: 'exact', value: cleanName });
 				saveMuted(muted);
-				notify('[green]Muted (Exact): [white]' + found.name);
+				notify(L10n('[green]Muted (Exact): [white]', '[green]Заглушён (точно): [white]') + found.name);
 			} else {
-				notify('[lightgray]Player is already muted');
+				notify(L10n('[lightgray]Player is already muted', '[lightgray]Игрок уже заглушён'));
 			}
 		} else {
 			notify(
-				'[scarlet]Player [white]' +
+				L10n('[scarlet]Player [white]', '[scarlet]Игрок [white]') +
 					target +
-					' [scarlet]not found on server'
+					L10n(' [scarlet]not found on server', ' [scarlet]не найден на сервере')
 			);
 		}
 	} else if (cmd === 'addp') {
 		if (!target) {
-			notify('[scarlet]Please specify a partial name to mute');
+			notify(L10n('[scarlet]Please specify a partial name to mute', '[scarlet]Укажите часть имени для заглушения'));
 			return;
 		}
 
 		if (!muted.some((m) => m.type === 'partial' && m.value === target)) {
 			muted.push({ type: 'partial', value: target });
 			saveMuted(muted);
-			notify('[green]Muted (Partial): [white]' + target);
+			notify(L10n('[green]Muted (Partial): [white]', '[green]Заглушён (частично): [white]') + target);
 		} else {
-			notify('[lightgray]This partial mute already exists');
+			notify(L10n('[lightgray]This partial mute already exists', '[lightgray]Такое частичное заглушение уже есть'));
 		}
 	} else if (cmd === 'remove' || cmd === 'rem') {
 		if (!target) {
-			notify('[scarlet]Please specify a name part to remove');
+			notify(L10n('[scarlet]Please specify a name part to remove', '[scarlet]Укажите часть имени для удаления'));
 			return;
 		}
 
@@ -200,8 +201,8 @@ interceptor.add('mute', (args) => {
 			if (m.value.includes(target)) {
 				removed = true;
 				notify(
-					'[green]Unmuted (' +
-						(m.type === 'exact' ? 'Exact' : 'Partial') +
+					L10n('[green]Unmuted (', '[green]Заглушение снято (') +
+						(m.type === 'exact' ? L10n('Exact', 'точно') : L10n('Partial', 'частично')) +
 						'): [white]' +
 						m.value
 				);
@@ -213,7 +214,7 @@ interceptor.add('mute', (args) => {
 		if (removed) {
 			saveMuted(newList);
 		} else {
-			notify('[scarlet]No muted player found matching [white]' + target);
+			notify(L10n('[scarlet]No muted player found matching [white]', '[scarlet]Среди заглушённых не найдено совпадений с [white]') + target);
 		}
 	} else {
 		notify(

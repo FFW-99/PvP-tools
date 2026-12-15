@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 /**
  * Goto Module for QoL-Control (Mindustry)
  * Directs player unit to cursor position on keybind tap.
@@ -125,7 +126,7 @@ function isKeyTriggered() {
 
 function prettyKey(str) {
 	let raw = (str === undefined || str === null) ? "" : String(str);
-	if (!raw.trim()) return "Not bound";
+	if (!raw.trim()) return L10n("Not bound", "Не назначено");
 	return raw
 		.split("+")
 		.map(function (p) {
@@ -169,23 +170,23 @@ let gotoContent = null;
 
 function startListening(onDone) {
 	if (listenSession) return;
-	let d = new BaseDialog("Bind Goto key");
-	d.cont.add("[lightgray]Hold the key or combination you want, then release it to confirm.[]")
+	let d = new BaseDialog(L10n("Bind Goto key", "Назначить клавишу Goto"));
+	d.cont.add(L10n("[lightgray]Hold the key or combination you want, then release it to confirm.[]", "[lightgray]Зажмите нужную клавишу или сочетание, затем отпустите для подтверждения.[]"))
 		.width(420)
 		.wrap()
 		.left()
 		.row();
-	d.cont.add("[lightgray]A plain key (e.g. G, Z, X) or modifier (Ctrl/Shift/Alt) works too.[]")
+	d.cont.add(L10n("[lightgray]A plain key (e.g. G, Z, X) or modifier (Ctrl/Shift/Alt) works too.[]", "[lightgray]Подойдёт и одна клавиша (например G, Z, X) или модификатор (Ctrl/Shift/Alt).[]"))
 		.width(420)
 		.wrap()
 		.left()
 		.padTop(6)
 		.row();
-	let live = d.cont.add("[lightgray](waiting...)").padTop(14).padBottom(10).get();
+	let live = d.cont.add(L10n("[lightgray](waiting...)", "[lightgray](ожидание...)")).padTop(14).padBottom(10).get();
 	d.cont.row();
 	d.addCloseButton();
 	d.buttons
-		.button("Clear bind", () => {
+		.button(L10n("Clear bind", "Сбросить"), () => {
 			let cb = listenSession ? listenSession.onDone : null;
 			listenSession = null;
 	d.hide();
@@ -210,11 +211,11 @@ function refreshGotoUI() {
 		return card;
 	}
 
-	let c1 = createCard("Activation Key", "50fa7b");
+	let c1 = createCard(L10n("Activation Key", "Клавиша активации"), "50fa7b");
 	let keyRow = c1.table().growX().pad(2).get();
-	keyRow.add("[lightgray]Goto Key: []").left().padRight(10);
+	keyRow.add(L10n("[lightgray]Goto Key: []", "[lightgray]Клавиша Goto: []")).left().padRight(10);
 	keyRow.button(
-		cfg.key ? "[accent]" + prettyKey(cfg.key) + "[]" : "[scarlet]Not bound - click to set[]",
+		cfg.key ? "[accent]" + prettyKey(cfg.key) + "[]" : L10n("[scarlet]Not bound - click to set[]", "[scarlet]Не назначено — нажмите, чтобы задать[]"),
 		Styles.grayt,
 		() => {
 			startListening((res) => {
@@ -223,8 +224,8 @@ function refreshGotoUI() {
 				refreshGotoUI();
 				notify(
 					res
-						? "[lightgray]Goto key bound to [accent]" + prettyKey(res) + "[]"
-						: "[lightgray]Goto key cleared"
+						? L10n("[lightgray]Goto key bound to [accent]", "[lightgray]Клавиша Goto назначена: [accent]") + prettyKey(res) + "[]"
+						: L10n("[lightgray]Goto key cleared", "[lightgray]Клавиша Goto сброшена")
 				);
 			});
 		}
@@ -232,15 +233,15 @@ function refreshGotoUI() {
 	c1.row();
 	gotoContent.row();
 
-	let c2 = createCard("How it Works", "8be9fd");
-	c2.add("[lightgray]Hover your mouse over any destination and press the bound key. Your unit will automatically fly to those coordinates and hold position until you start moving with WASD or set a new destination.[]")
+	let c2 = createCard(L10n("How it Works", "Как это работает"), "8be9fd");
+	c2.add(L10n("[lightgray]Hover your mouse over any destination and press the bound key. Your unit will automatically fly to those coordinates and hold position until you start moving with WASD or set a new destination.[]", "[lightgray]Наведите мышь на нужное место и нажмите назначенную клавишу. Ваш юнит сам полетит туда и будет держать позицию, пока вы не начнёте двигаться на WASD или не зададите новую точку.[]"))
 		.fontScale(0.90)
 		.wrap()
 		.growX()
 		.left()
 		.padBottom(6)
 		.row();
-	c2.add("[gray]Seamlessly supports vanilla view, freecam, and pan view. Direct WASD input immediately resumes manual player control.[]")
+	c2.add(L10n("[gray]Seamlessly supports vanilla view, freecam, and pan view. Direct WASD input immediately resumes manual player control.[]", "[gray]Работает с обычной камерой, свободной камерой и панорамированием. Нажатие WASD сразу возвращает ручное управление.[]"))
 		.fontScale(0.85)
 		.wrap()
 		.growX()
@@ -251,7 +252,7 @@ function refreshGotoUI() {
 
 function showGotoUI() {
 	if (!gotoDialog) {
-		gotoDialog = new BaseDialog("Goto Config");
+		gotoDialog = new BaseDialog(L10n("Goto Config", "Настройки Goto"));
 		gotoDialog.addCloseButton();
 		gotoContent = new Table();
 		let pane = new ScrollPane(gotoContent);
@@ -300,7 +301,7 @@ Events.run(Trigger.update, () => {
 		listenSession.seen = true;
 		return;
 	}
-	listenSession.live.setText("[lightgray](release to confirm)");
+	listenSession.live.setText(L10n("[lightgray](release to confirm)", "[lightgray](отпустите для подтверждения)"));
 	if (!listenSession.seen) return;
 	let session = listenSession;
 	listenSession = null;

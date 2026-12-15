@@ -1,0 +1,138 @@
+{
+  "features/trace": {
+    "cmd": "trace",
+    "desc": "[lightgrey]Ищет юнита [вашей команды, не управляемого игроком/процессором] и пытается вселиться в него\n\n[accent]!trace <1/0?>[lightgrey] - вкл/выкл\n[accent]set <unitType>[lightgrey] - задать тип юнита для поиска и захвата\n[accent]find[lightgrey] - вселиться в самого приоритетного найденного юнита [список приоритетов в status]\n[accent]status[lightgrey] - показать статус\n\n[accent]Сокращения:[lightgrey] !tr <1/0?> | !tr s <unit> | !tr f | !tr st"
+  },
+  "features/ai": {
+    "cmd": "ai",
+    "desc": "[lightgrey]ИИ-управление вашим юнитом\n\n[accent]!ai\nmining <items?> <1/0?>[lightgrey] - добывать ресурсы карты, которых меньше всего в ядре [только добываемые в ваниле]\nперечислите предметы через пробел, чтобы переключить их [в status: green[ВКЛ] red[ВЫКЛ] grey[НЕ НАЙДЕНО]]\n[accent]build <name? | -1> <1/0?>[lightgrey] - помогать строить/разбирать; укажите часть ника, чтобы помогать конкретному игроку [-1 — сброс]\n[accent]lock <1/0?>[lightgrey] - зафиксировать позицию и цель добычи\n[accent]status[lightgrey] - показать статус ИИ\n\n[accent]Сокращения:[lightgrey] !ai m <item?> <1/0?> | !ai b <name? | -1> <1/0?> | !ai l <1/0?> | !ai s"
+  },
+  "features/mining": {
+    "cmd": "mining",
+    "desc": "[lightgrey]Управление добычей mono/poly/pulsar/quasar/mega\n\n[accent]!mining ui[lightgrey] - открыть окно настроек\n[accent]!mining <units/items> <1/0?>[lightgrey] - переключить юнитов/предметы [ВКЛ/ВЫКЛ], можно несколько\n[accent]set <sec>[lightgrey] - включить алгоритм добычи (повторяется каждые <sec> сек)\n[accent]stop[lightgrey] - остановить алгоритм добычи\n[accent]save[lightgrey] - сохранить настройки по умолчанию\n[accent]free <val%>[lightgrey] - % юнитов, которых любой игрок может забрать с добычи через RTS\n[accent]ignore <unit> <items.../clear> <1/0?>[lightgrey] - переключить предметы для типа юнита\n\n[accent]Сокращения:[lightgrey] !m ui | !m <units/items?> <1/0?> | !m s <sec> | !m stop | !m save | !m f <val%> | !m ig <unit> <items.../clear>"
+  },
+  "features/playermine": {
+    "cmd": "mine",
+    "desc": "[lightgrey]Автодобыча игрока (сам копает медь/свинец с динамическим балансом, когда в ядре мало ресурсов)\n\n[accent]!mine <1/0?>[lightgrey] - вкл/выкл автодобычу\n[accent]!mine <s/settings>[lightgrey] - настройка порогов автодобычи\n\n[lightgrey]Пока в ядре не хватает меди/свинца, стройка приостанавливается, чтобы юнит мог копать. Когда ядро снова пополнено, стройка сразу продолжается, а между постройками юнит копает любую руду в пределах досягаемости.\n\n[lightgrey]В настройках есть и лимит: когда в ядре набралось столько ресурса, юнит перестаёт его копать и сам возвращается к нему, когда количество снова упадёт (0 = без лимита)."
+  },
+  "features/select": {
+    "cmd": "select",
+    "desc": "[lightgrey]Выбор юнитов\n\n[accent]!select <units...>[lightgrey] - включает режим RTS и выделяет на карте всех указанных юнитов вашей команды\nПример: !select poly mega"
+  },
+  "features/assist": {
+    "cmd": "assist",
+    "desc": "[lightgrey]Режим строителей (юниты строят только ваши чертежи)\n\n[accent]!assist <1/0?>[lightgrey] - вкл/выкл\n[accent]!assist <unit> <1/0?>[lightgrey] - переключить конкретного юнита\n[accent]!assist max <unit> <val>[lightgrey] - макс. число юнитов\n[accent]!assist range <val>[lightgrey] - радиус поиска (в блоках)\n[accent]!assist status[lightgrey] - показать настройки\n[accent]!assist save[lightgrey] - сохранить настройки по умолчанию\n\n[accent]Сокращения:[lightgrey] !as <1/0?> | !as <unit> <1/0?> | !as m <unit> <val> | !as r <val> | !as s | !as save"
+  },
+  "features/lookat": {
+    "cmd": "lookat",
+    "desc": "[accent]!lookat <x> <y>[lightgrey] - переместить камеру к координатам\n[accent]!lookat last <n?>[lightgrey] - одна из последних 9 координат, найденных в истории чата\n\n[accent]Сокращения:[lightgrey] !la <x> <y> | !ls l <n?>"
+  },
+  "features/cghost": {
+    "cmd": "cghost",
+    "desc": "[accent]!cghost[lightgrey] - убрать призраки блоков в радиусе вражеских турелей"
+  },
+  "features/hp": {
+    "cmd": "hp",
+    "desc": "[lightgrey]Цифры урона - каждое попадание показывает урон над целью.\\nИгра вызывает событие урона и для юнитов, и для построек, поэтому учитываются пули, артиллерия, взрывы и всё остальное, что наносит урон. Попадания по одной цели за короткое время складываются в одно число.\\n\\n[accent]!hp <1/0?>[lightgrey] - вкл/выкл цифры урона\\n[accent]!hp <anything else>[lightgrey] - открыть настройки"
+  },
+  "features/autograb": {
+    "cmd": "grab",
+    "desc": "[lightgrey]Автосбор <item> из блоков в радиусе юнита\n\n[accent]!grab <1/0?>[lightgrey] - вкл/выкл\n[accent]!grab <item>[lightgrey] - выбрать предмет [включает автоматически]\n[accent]!grab min <val>[lightgrey] - минимальное количество для сбора\n[accent]!grab status[lightgrey] - статус сбора\n[accent]!grab effects <1/0?>[lightgrey] - вкл/выкл эффект на блоках\n\n[accent]Сокращения:[lightgrey] !gr <item> | !gr <1/0?> | !gr min <val> | !gr s | !gr e"
+  },
+  "features/trange": {
+    "cmd": "trange",
+    "desc": "[accent]!trange <1/0?>[lightgrey] - радиусы ближайших вражеских турелей: синий[ВОЗДУХ] коричневый[ЗЕМЛЯ] фиолетовый[ОБА] (расходует FPS)"
+  },
+  "features/urange": {
+    "cmd": "urange",
+    "desc": "[accent]!urange <1/0?>[lightgrey] - радиусы ближайших вражеских юнитов: синий[ВОЗДУХ] коричневый[ЗЕМЛЯ] фиолетовый[ОБА] (расходует FPS)"
+  },
+  "features/mlog": {
+    "cmd": "mlog",
+    "desc": "[lightgrey]Вставка Mlog\n\n[accent]!mlog <filename>[lightgrey] - вставить /qol/mlog/<filename>.txt в любой пустой процессор\n[accent]!mlog <filename> set[lightgrey] - выбрать процессор вручную выстрелом по нему\n[accent]!mlog list[lightgrey] - список доступных кодов mlog\n[accent]!mlog remove <filename>[lightgrey] - удалить файл .txt"
+  },
+  "features/detector": {
+    "cmd": "detector",
+    "desc": "[accent]!detector <regexName>[lightgrey] - удалить все процессоры с похожим кодом [regex и настройки: !mlog/attem.json]\n[accent]!detector log[lightgrey] - последние координаты всех удалённых кодов\n\n[accent]Сокращения:[lightgrey] !dt <name> | !dt log"
+  },
+  "features/autofill": {
+    "cmd": "autofill",
+    "desc": "[accent]!autofill <1/0?>[lightgrey] - автозаполнение турелей, фабрик, реконструкторов и проекторов\n[accent]!autofill <s/settings>[lightgrey] - окно приоритетов и визуальной настройки\n\n[accent]Сокращения:[lightgrey] !af <1/0?> | !af s\n\n[lightgrey]У турелей и генераторов есть свой список (кнопка «Боеприпасы / Топливо»): порядок определяет, что загружается первым, галочка отключает предмет. Генератор на сгорании: уголь, пиротит, споровый стручок, взрывчатая смесь. РИТЭГ: торий, фазовая ткань, расщепляющееся вещество."
+  },
+  "features/path": {
+    "cmd": "path",
+    "desc": "[accent]!path[lightgrey] - открыть окно Autopath (назначьте клавишу, которую удерживаете при протягивании)\n[accent]!path <1/0?>[lightgrey] - быстрое вкл/выкл\n\n[lightgrey]По умолчанию клавиша не назначена. Назначьте её в окне и удерживайте, протягивая конвейер: путь проложится поисковиком, препятствия будут обойдены мостами и перекрёстками. Без назначенной клавиши (или если её не держать) протягивание остаётся ванильным — прямые линии и обычные диагонали."
+  },
+  "ui/render": {
+    "cmd": "render",
+    "desc": "[accent]!render <unit|block|bullet|layer> <1/0?>[lightgrey] - выкл/вкл отрисовку некоторых объектов"
+  },
+  "ui/table": {
+    "cmd": "table",
+    "desc": "[lightgrey]Таблица схем\n\n[accent]!table <1/0?>[lightgrey] - вкл/выкл\n[accent]!table settings[lightgrey] (или !table s) - окно настроек: строки, столбцы, размер кнопок (ползунок + поле ввода), страницы, сброс\n[accent]!table page <n>[lightgrey] - перейти на страницу n\n[accent]!table addpage[lightgrey] - добавить пустую страницу и перейти на неё\n[accent]!table restorepage[lightgrey] - вернуть последнюю удалённую страницу\nЛКМ по вкладке переключает страницу, ПКМ удаляет. Для страницы со схемами будет подтверждение, пустые удаляются сразу."
+  },
+  "features/logger": {
+    "cmd": "log",
+    "desc": "Записывает все действия игроков (вашей команды) в интерфейсе и .txt\n\n[accent]!log <1/0?>[lightgrey] - вкл/выкл\n[accent]!log <name?>[lightgrey] - действия всех игроков (или по нику)\n[accent]!log show <name?>[lightgrey] - все логи на карте (или одного игрока), может просаживать FPS\n[accent]!log revert <name>[lightgrey] - добавить все уничтоженные (игроком <name>) постройки в ваш план стройки\n[accent]!log status[lightgrey] - статус логгера\n[accent]!log chat[lightgrey] - логи чата (вход/выход/смена ника в игре)\n[accent]!log save [path?][lightgrey] - сохранить логи в отдельный .txt (можно указать путь)\n[accent]!log path [path/reset?][lightgrey] - посмотреть или задать свою папку/путь для сохранений"
+  },
+  "features/here": {
+    "cmd": "here",
+    "desc": "[accent]!here <text?>[lightgrey] - отправить координаты камеры в общий чат (можно с текстом)\n[accent]!herec <text?>[lightgrey] - отправить координаты курсора в общий чат (можно с текстом)"
+  },
+  "features/server": {
+    "cmd": "server",
+    "desc": "[lightgrey]Менеджер серверов\n\n[accent]!server[lightgrey] - окно управления серверами и подключения"
+  },
+  "features/mute": {
+    "cmd": "mute",
+    "desc": "[lightgrey]Локальный мут чата для отдельных игроков\n\n[accent]!mute\nlist[lightgrey] - список замученных\n[accent]add <name>[lightgrey] - замутить по точному нику\n[accent]addp <name>[lightgrey] - замутить всех, чей ник содержит это (частичное совпадение)\n[accent]remove <name>[lightgrey] - размутить игрока\n\n[accent]Сокращения:[lightgrey] !mute rem <name>"
+  },
+  "features/map": {
+    "cmd": "map",
+    "desc": "[lightgrey]Показывает статистику текущей карты"
+  },
+  "core/bind": {
+    "cmd": "bind",
+    "desc": "[lightgrey]Горячие клавиши для игроков на ПК"
+  },
+  "features/track": {
+    "cmd": "track",
+    "desc": "[lightgrey]Показывает курсор и RTS-приказы игроков и заданный путь фабрик юнитов\\n\\n[accent]!track <name?>[lightgrey] - все игроки / выбранный по нику\\n[accent]!track <rts/rec>[lightgrey] - вкл/выкл показ RTS игроков / точек сбора реконструкторов\\n[accent]!track <notify/n> <1/0?>[lightgrey] - оповещения в чате о RTS-приказах и точках сбора\\n[accent]!track <circle/c> <1/0?>[lightgrey] - вкл/выкл красный круг тревоги при вражеском приказе"
+  },
+  "features/wave": {
+    "cmd": "wave",
+    "desc": "[lightgrey]Пропуск волн в обход правила карты waitEnemies\n\n[accent]!wave <num?>[lightgrey] - пропустить 1 или N волн (повторный вызов отменяет)\n[accent]!wave status[lightgrey] - информация о волне и текущие правила\n\n[lightgrey]На серверах нужны права админа или хоста."
+  },
+  "features/aimbot": {
+    "cmd": "aim",
+    "desc": "[lightgrey]Аимбот - сам целится и стреляет по врагам\n\n[accent]!aim[lightgrey] - открыть настройки\n\nПараметры каждого пресета: атаковать юнитов/блоки, лечить блоки, упреждение, предсказывать клетки, постоянный огонь, не стрелять во время перезарядки, приоритет (ближайший/дальний/мин-макс HP), порядок типов (юниты/блоки/лечение), фильтр целей (по умолчанию/земля/воздух и т. д.)\n\nИгнорируемые цели: список CSV в окне настроек (ракеты, мировые процессоры и т. п.)\n\nНажмите на юнита/блок, чтобы сделать его приоритетной целью. Нажмите на пустое место, чтобы отпустить.\n\nС некоторыми юнитами/оружием возможны баги."
+  },
+  "features/omnirot": {
+    "cmd": "omnirot",
+    "desc": "[lightgrey]Быстрый поворот и движение в любую сторону для всех юнитов"
+  },
+  "core/users": {
+    "cmd": "users",
+    "desc": "[lightgrey]Находит других пользователей QoL Control на сервере\n\nОпределение пассивное и автоматическое, ничего делать не нужно. Когда найден новый пользователь мода, придёт уведомление.\n\n[accent]!users[lightgrey] | [accent]!user[lightgrey] - список всех найденных пользователей QoL на сервере"
+  },
+  "ui/core": {
+    "cmd": "core",
+    "desc": "[lightgrey]Ресурсы ядра, скорость изменения (+/-), энергия и стоимость плана стройки\n\n[accent]!core[lightgrey] (или [accent]!core s/settings[lightgrey]) - настройки HUD ядра и энергии\n[accent]!core <#team>[lightgrey] - показ ядра команды по #id или названию\n[accent]!core power <#team?>[lightgrey] (также: [accent]!core p[lightgrey]) - баланс энергии и аккумуляторы\n[accent]!core build[lightgrey] (также: [accent]!core b[lightgrey]) - стоимость плана стройки\n[accent]!core rate[lightgrey] (также: [accent]!core r[lightgrey]) - скорость ресурсов (+/- в секунду)\n[accent]!core unified[lightgrey] (также: [accent]!core u[lightgrey]) - единая общая панель\n[accent]!core all[lightgrey] - панели всех команд с активными ядрами\n[accent]!core clear[lightgrey] (также: [accent]!core close[lightgrey]) - закрыть все панели\n\n[lightgrey]Перетаскивайте [accent]правой кнопкой мыши[lightgrey] (на сенсорных — пальцем)."
+  },
+  "ui/map": {
+    "cmd": "cmap",
+    "desc": "[lightgrey]Своя карта с доп. функциями\n[accent]!cmap[lightgrey] - настройки\n\nОпции: включить мини-карту, контуры юнитов, сортировка юнитов по HP (отключите на слабых устройствах), показ игроков (значок/ник), размер карты, размер юнитов\n\n[lightgrey]Перетаскивание левой кнопкой двигает виджет[lightgrey] (правая кнопка занята телепортом/сдвигом камеры)."
+  },
+  "ui/cbinds": {
+    "cmd": "cbinds",
+    "desc": "[lightgrey]Свои экранные кнопки\nСоздавайте перетаскиваемые кнопки со своим размером, значком и командой.\n\n[accent]!cbinds[lightgrey] - окно создания и изменения кнопок\n\n[accent]Сокращения:[lightgrey] !cbind\n\n[lightgrey]Перетаскивайте кнопки [accent]правой кнопкой мыши[lightgrey] (на сенсорных — пальцем)."
+  },
+  "ui/units": {
+    "cmd": "units",
+    "desc": "[lightgrey]HUD юнитов команд\nПоказывает значки и количество юнитов всех команд на карте.\n\n[accent]Управление:[lightgrey]\n• [accent]Наведение[lightgrey]: линии ко всем юнитам этого типа на карте\n• [accent]Клик (враг)[lightgrey]: камера на ближайшего юнита (по кликам перебирает)\n• [accent]Клик (свой)[lightgrey]: выделить всех в режиме командования RTS\n• [accent]Двойной клик (свой)[lightgrey]: вселиться в ближайшего своего юнита\n• [accent]Правый клик[lightgrey]: выделить в RTS\n\n[accent]Команды:[lightgrey]\n[accent]!units <1/0?>[lightgrey] - вкл/выкл HUD\n[accent]!units settings[lightgrey] - настройки и чёрный список юнитов\n\n[accent]Сокращения:[lightgrey] !u | !u settings | !u s\n\n[lightgrey]Перетаскивайте [accent]правой кнопкой мыши[lightgrey] (на сенсорных — пальцем)."
+  },
+  "core/colors": {
+    "cmd": "colors",
+    "desc": "[accent]!colors [lightgrey] - настройка цветов Mindustry из Pal.java"
+  }
+}

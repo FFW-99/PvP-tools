@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
 const uiUtils = require('pvp-tools/qol/ui/utils');
@@ -85,7 +86,7 @@ function formatNum(n) {
 function selectUnitsRTS(uType, team) {
 	if (!Vars.control || !Vars.control.input) return;
 	if (!Vars.control.input.selectedUnits) {
-		notify('[scarlet]RTS selection not available in this client.');
+		notify(L10n('[scarlet]RTS selection not available in this client.', '[scarlet]Выделение RTS недоступно в этом клиенте.'));
 		return;
 	}
 
@@ -102,7 +103,7 @@ function selectUnitsRTS(uType, team) {
 		if ('commandMode' in Vars.control.input) {
 			Vars.control.input.commandMode = true;
 		}
-		notify('[lightgray]Selected [accent]' + count + ' ' + uType.localizedName + '[lightgray] (RTS)');
+		notify(L10n('[lightgray]Selected [accent]', '[lightgray]Выбрано: [accent]') + count + ' ' + uType.localizedName + '[lightgray] (RTS)');
 	}
 }
 
@@ -145,9 +146,9 @@ function possessNearest(uType, team) {
 			Vars.player.setUnit(bestUnit);
 		}
 		Core.camera.position.set(bestUnit.x, bestUnit.y);
-		notify('[green]Possessed [accent]' + uType.localizedName);
+		notify(L10n('[green]Possessed [accent]', '[green]Управление юнитом: [accent]') + uType.localizedName);
 	} else {
-		notify('[scarlet]No ' + uType.localizedName + ' available');
+		notify(L10n('[scarlet]No ', '[scarlet]Нет доступных юнитов: ') + uType.localizedName + L10n(' available', ''));
 	}
 }
 
@@ -297,7 +298,7 @@ function rebuildContent(data) {
 
 	if (data.teams.length === 0) {
 		let emptyRow = contentTable.table().pad(2).growX().get();
-		emptyRow.add('[lightgray]No units[]').pad(4);
+		emptyRow.add(L10n('[lightgray]No units[]', '[lightgray]Нет юнитов[]')).pad(4);
 		contentTable.row();
 		if (hudTable) hudTable.pack();
 		return;
@@ -404,7 +405,7 @@ function initUI() {
 	headerTable = new Table();
 	headerTable.touchable = Packages.arc.scene.event.Touchable.enabled;
 
-	let titleLabel = headerTable.add('[accent]Units[]').left().get();
+	let titleLabel = headerTable.add(L10n('[accent]Units[]', '[accent]Юниты[]')).left().get();
 	titleLabel.touchable = Packages.arc.scene.event.Touchable.disabled;
 
 	hudTable.add(headerTable).growX().padBottom(2).row();
@@ -512,7 +513,7 @@ function applyAnchoredPosition() {
 uiUtils.onResize(applyAnchoredPosition);
 
 function openSettingsDialog(defaultTab) {
-	let dialog = new BaseDialog('Units HUD Settings');
+	let dialog = new BaseDialog(L10n('Units HUD Settings', 'Настройки HUD юнитов'));
 	dialog.addCloseButton();
 
 	let container = new Table();
@@ -543,14 +544,14 @@ function openSettingsDialog(defaultTab) {
 	topBar.margin(6);
 
 	let genBtn, filterBtn;
-	genBtn = topBar.button('General & Layout', Styles.clearTogglet, () => {
+	genBtn = topBar.button(L10n('General & Layout', 'Общие и расположение'), Styles.clearTogglet, () => {
 		activeTab = 'general';
 		genBtn.setChecked(true);
 		filterBtn.setChecked(false);
 		renderTabs();
 	}).size(180, 38).padRight(6).get();
 
-	filterBtn = topBar.button('Unit Blacklist', Styles.clearTogglet, () => {
+	filterBtn = topBar.button(L10n('Unit Blacklist', 'Чёрный список юнитов'), Styles.clearTogglet, () => {
 		activeTab = 'filter';
 		genBtn.setChecked(false);
 		filterBtn.setChecked(true);
@@ -585,48 +586,48 @@ function buildGeneralSettings(table, dialog, createCard) {
 	table.top().left();
 
 	// 1. Display & Interaction Card
-	let c1 = createCard(table, 'Display & Interaction', '50fa7b');
+	let c1 = createCard(table, L10n('Display & Interaction', 'Отображение и управление'), '50fa7b');
 
-	c1.check('Show Units HUD', cfg.enabled, (b) => {
+	c1.check(L10n('Show Units HUD', 'Показывать HUD юнитов'), cfg.enabled, (b) => {
 		cfg.enabled = b;
 		saveCfg();
 		if (hudTable) hudTable.visible = b;
 	}).left().pad(3).row();
 
-	c1.check('Hide Empty Teams', cfg.hideEmpty, (b) => {
+	c1.check(L10n('Hide Empty Teams', 'Скрывать пустые команды'), cfg.hideEmpty, (b) => {
 		cfg.hideEmpty = b;
 		saveCfg();
 		lastFingerprint = '';
 		rebuildContent(getTeamsUnitsData());
 	}).left().pad(3).row();
 
-	c1.check('Draw Lines to Units on Hover', cfg.showLines, (b) => {
+	c1.check(L10n('Draw Lines to Units on Hover', 'Линии к юнитам при наведении'), cfg.showLines, (b) => {
 		cfg.showLines = b;
 		saveCfg();
 	}).left().pad(3).row();
 
-	c1.check('Show +/- Count Changes (Deltas)', cfg.showDeltas, (b) => {
+	c1.check(L10n('Show +/- Count Changes (Deltas)', 'Показывать изменения количества +/-'), cfg.showDeltas, (b) => {
 		cfg.showDeltas = b;
 		saveCfg();
 		lastFingerprint = '';
 		rebuildContent(getTeamsUnitsData());
 	}).left().pad(3).row();
 
-	c1.check('Select in RTS on Click (Friendly)', cfg.rtsOnClick, (b) => {
+	c1.check(L10n('Select in RTS on Click (Friendly)', 'Выделять в RTS по клику (свои)'), cfg.rtsOnClick, (b) => {
 		cfg.rtsOnClick = b;
 		saveCfg();
 	}).left().pad(3).row();
 
-	c1.check('Possess Unit on Double-Click', cfg.doubleClickPossess, (b) => {
+	c1.check(L10n('Possess Unit on Double-Click', 'Брать управление юнитом по двойному клику'), cfg.doubleClickPossess, (b) => {
 		cfg.doubleClickPossess = b;
 		saveCfg();
 	}).left().pad(3).row();
 
 	let sortBtn;
 	let getSortLabel = () => {
-		if (cfg.sortBy === 'count') return 'Sort Units: [accent]By Count[]';
-		if (cfg.sortBy === 'name') return 'Sort Units: [accent]Alphabetical[]';
-		return 'Sort Units: [accent]Threat (Max HP)[]';
+		if (cfg.sortBy === 'count') return L10n('Sort Units: [accent]By Count[]', 'Сортировка: [accent]по количеству[]');
+		if (cfg.sortBy === 'name') return L10n('Sort Units: [accent]Alphabetical[]', 'Сортировка: [accent]по алфавиту[]');
+		return L10n('Sort Units: [accent]Threat (Max HP)[]', 'Сортировка: [accent]по угрозе (макс. прочность)[]');
 	};
 	sortBtn = c1.button(getSortLabel(), Styles.grayt, () => {
 		if (cfg.sortBy === 'threat') cfg.sortBy = 'count';
@@ -641,45 +642,45 @@ function buildGeneralSettings(table, dialog, createCard) {
 	table.row();
 
 	// 2. Layout & Dimensions Card
-	let c2 = createCard(table, 'Layout & Dimensions', '8be9fd');
+	let c2 = createCard(table, L10n('Layout & Dimensions', 'Расположение и размеры'), '8be9fd');
 
-	let iconSizeLbl = c2.add('[lightgray]Icon Size: [accent]' + cfg.iconSize + 'px[]').left().pad(2).get();
+	let iconSizeLbl = c2.add(L10n('[lightgray]Icon Size: [accent]', '[lightgray]Размер значков: [accent]') + cfg.iconSize + L10n('px[]', 'пкс[]')).left().pad(2).get();
 	c2.row();
 	c2.slider(14, 40, 2, cfg.iconSize, (v) => {
 		cfg.iconSize = Math.round(v);
-		iconSizeLbl.setText('[lightgray]Icon Size: [accent]' + cfg.iconSize + 'px[]');
+		iconSizeLbl.setText(L10n('[lightgray]Icon Size: [accent]', '[lightgray]Размер значков: [accent]') + cfg.iconSize + L10n('px[]', 'пкс[]'));
 		saveCfg();
 		lastFingerprint = '';
 		rebuildContent(getTeamsUnitsData());
 	}).growX().padBottom(6).row();
 
-	let fontScaleLbl = c2.add('[lightgray]Font Scale: [accent]' + cfg.fontScale.toFixed(2) + '[]').left().pad(2).get();
+	let fontScaleLbl = c2.add(L10n('[lightgray]Font Scale: [accent]', '[lightgray]Масштаб шрифта: [accent]') + cfg.fontScale.toFixed(2) + '[]').left().pad(2).get();
 	c2.row();
 	c2.slider(0.5, 1.4, 0.05, cfg.fontScale, (v) => {
 		cfg.fontScale = Math.round(v * 100) / 100;
-		fontScaleLbl.setText('[lightgray]Font Scale: [accent]' + cfg.fontScale.toFixed(2) + '[]');
+		fontScaleLbl.setText(L10n('[lightgray]Font Scale: [accent]', '[lightgray]Масштаб шрифта: [accent]') + cfg.fontScale.toFixed(2) + '[]');
 		saveCfg();
 		lastFingerprint = '';
 		rebuildContent(getTeamsUnitsData());
 	}).growX().padBottom(6).row();
 
-	let colsLbl = c2.add('[lightgray]Max Columns (per row): [accent]' + cfg.maxCols + '[]').left().pad(2).get();
+	let colsLbl = c2.add(L10n('[lightgray]Max Columns (per row): [accent]', '[lightgray]Макс. столбцов (в ряду): [accent]') + cfg.maxCols + '[]').left().pad(2).get();
 	c2.row();
 	c2.slider(3, 12, 1, cfg.maxCols, (v) => {
 		cfg.maxCols = Math.round(v);
-		colsLbl.setText('[lightgray]Max Columns (per row): [accent]' + cfg.maxCols + '[]');
+		colsLbl.setText(L10n('[lightgray]Max Columns (per row): [accent]', '[lightgray]Макс. столбцов (в ряду): [accent]') + cfg.maxCols + '[]');
 		saveCfg();
 		lastFingerprint = '';
 		rebuildContent(getTeamsUnitsData());
 	}).growX().padBottom(6).row();
 
 	let intervalSec = (cfg.interval / 60).toFixed(1);
-	let intervalLbl = c2.add('[lightgray]Update Interval: [accent]' + cfg.interval + ' ticks (' + intervalSec + 's)[]').left().pad(2).get();
+	let intervalLbl = c2.add(L10n('[lightgray]Update Interval: [accent]', '[lightgray]Интервал обновления: [accent]') + cfg.interval + L10n(' ticks (', ' тиков (') + intervalSec + L10n('s)[]', 'с)[]')).left().pad(2).get();
 	c2.row();
 	c2.slider(15, 180, 15, cfg.interval, (v) => {
 		cfg.interval = Math.round(v);
 		let s = (cfg.interval / 60).toFixed(1);
-		intervalLbl.setText('[lightgray]Update Interval: [accent]' + cfg.interval + ' ticks (' + s + 's)[]');
+		intervalLbl.setText(L10n('[lightgray]Update Interval: [accent]', '[lightgray]Интервал обновления: [accent]') + cfg.interval + L10n(' ticks (', ' тиков (') + s + L10n('s)[]', 'с)[]'));
 		saveCfg();
 	}).growX().padBottom(6).row();
 
@@ -690,7 +691,7 @@ function buildGeneralSettings(table, dialog, createCard) {
 	actCard.margin(8);
 	let actRow = actCard.table().center().get();
 
-	actRow.button('[accent]Reset Window Position[]', Styles.grayt, () => {
+	actRow.button(L10n('[accent]Reset Window Position[]', '[accent]Сбросить позицию окна[]'), Styles.grayt, () => {
 		let sw = uiUtils.stageWidth();
 		let sh = uiUtils.stageHeight();
 		cfg.anchorX = 'free';
@@ -701,18 +702,18 @@ function buildGeneralSettings(table, dialog, createCard) {
 		cfg.offsetY = cfg.y;
 		saveCfg();
 		if (hudTable) hudTable.setPosition(cfg.x, cfg.y);
-		notify('[lightgray]Window position [green]reset');
+		notify(L10n('[lightgray]Window position [green]reset', '[lightgray]Позиция окна [green]сброшена'));
 	}).size(220, 36);
 }
 
 function buildFilterSettings(table, dialog, createCard) {
 	table.top().left();
 
-	let card = createCard(table, 'Unit Blacklist Filter', 'ff5555');
-	card.add('[lightgray]Click any unit icon below to toggle visibility in HUD: [green]Shown[] / [scarlet]Hidden[]').left().padBottom(8).row();
+	let card = createCard(table, L10n('Unit Blacklist Filter', 'Фильтр чёрного списка юнитов'), 'ff5555');
+	card.add(L10n('[lightgray]Click any unit icon below to toggle visibility in HUD: [green]Shown[] / [scarlet]Hidden[]', '[lightgray]Нажмите на значок юнита, чтобы показать или скрыть его в HUD: [green]Виден[] / [scarlet]Скрыт[]')).left().padBottom(8).row();
 
 	let actRow = card.table().left().padBottom(8).get();
-	actRow.button('[#73d216]Show All Units[]', Styles.grayt, () => {
+	actRow.button(L10n('[#73d216]Show All Units[]', '[#73d216]Показать всех[]'), Styles.grayt, () => {
 		cfg.ignored = {};
 		saveCfg();
 		lastFingerprint = '';
@@ -720,7 +721,7 @@ function buildFilterSettings(table, dialog, createCard) {
 		buildFilterSettings(table, dialog, createCard);
 	}).size(160, 34).padRight(8);
 
-	actRow.button('[#ff5555]Blacklist All Units[]', Styles.grayt, () => {
+	actRow.button(L10n('[#ff5555]Blacklist All Units[]', '[#ff5555]Скрыть всех[]'), Styles.grayt, () => {
 		if (Vars.content) {
 			Vars.content.getBy(ContentType.unit).each(cons((u) => {
 				if (u && u.name) cfg.ignored[String(u.name)] = true;
@@ -864,29 +865,29 @@ interceptor.add('units', (args) => {
 		cfg.enabled = false;
 		saveCfg();
 		if (hudTable) hudTable.visible = false;
-		notify('[lightgray]Units HUD [scarlet]OFF');
+		notify(L10n('[lightgray]Units HUD [scarlet]OFF', '[lightgray]HUD юнитов [scarlet]ВЫКЛ'));
 	} else if (sub === 'open' || sub === 'show' || sub === 'on' || sub === '1') {
 		cfg.enabled = true;
 		saveCfg();
 		if (hudTable) hudTable.visible = true;
-		notify('[lightgray]Units HUD [green]ON');
+		notify(L10n('[lightgray]Units HUD [green]ON', '[lightgray]HUD юнитов [green]ВКЛ'));
 	} else if (sub === 'help') {
 		notify(
 			'[lightgray]!units <1/0?>\n' +
-			'[accent]!units settings[lightgray] (or !units s)'
+			L10n('[accent]!units settings[lightgray] (or !units s)', '[accent]!units settings[lightgray] (или !units s)')
 		);
 	} else {
 		cfg.enabled = !cfg.enabled;
 		saveCfg();
 		if (hudTable) hudTable.visible = cfg.enabled;
-		notify('[lightgray]Units HUD ' + (cfg.enabled ? '[green]ON' : '[scarlet]OFF'));
+		notify(L10n('[lightgray]Units HUD ', '[lightgray]HUD юнитов ') + (cfg.enabled ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 	}
 });
 
 // Expose this module's config dialog to the mod settings screen (gear button).
 require('pvp-tools/qol/core/settings-ui').register(
 	'ui/units',
-	'Team Units HUD',
+	L10n('Team Units HUD', 'HUD юнитов команд'),
 	() => openSettingsDialog('general'),
 	{ menuSafe: true }
 );

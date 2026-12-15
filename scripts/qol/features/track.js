@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
 
@@ -340,7 +341,7 @@ Events.run(Trigger.update, () => {
 
 								notify(
 									col + b.team.name + "[] " +
-									"[lightgray]Rally: " + iconPart +
+									L10n("[lightgray]Rally: ", "[lightgray]Точка сбора: ") + iconPart +
 									" [lightgray]→ (" + rx + "," + ry + ")"
 								);
 							}
@@ -363,7 +364,7 @@ Events.run(Trigger.update, () => {
 });
 
 function showTrackSettingsDialog() {
-	let d = new BaseDialog('Player & RTS Tracker Config');
+	let d = new BaseDialog(L10n('Player & RTS Tracker Config', 'Настройки слежения за игроками и RTS'));
 	d.addCloseButton();
 
 	let root = new Table();
@@ -379,9 +380,9 @@ function showTrackSettingsDialog() {
 	}
 
 	// 1. Modules Card
-	let c1 = createCard('Tracking Features', '50fa7b');
+	let c1 = createCard(L10n('Tracking Features', 'Функции слежения'), '50fa7b');
 
-	c1.check('Enable Player Cursor Tracking', trackEnabled, (b) => {
+	c1.check(L10n('Enable Player Cursor Tracking', 'Следить за курсорами игроков'), trackEnabled, (b) => {
 		trackEnabled = b;
 		Core.settings.put('qol-track-enabled', b);
 		if (!b) {
@@ -389,55 +390,55 @@ function showTrackSettingsDialog() {
 			unitCommanders = {};
 			rallyPoints = [];
 		}
-		notify('[lightgray]Tracking ' + (b ? '[green]ON' : '[scarlet]OFF'));
+		notify(L10n('[lightgray]Tracking ', '[lightgray]Слежение: ') + (b ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 	}).pad(3).left().row();
 
-	c1.check('RTS Command Tracking (draw lines to orders)', trackRtsEnabled, (b) => {
+	c1.check(L10n('RTS Command Tracking (draw lines to orders)', 'Отслеживать RTS-приказы (линии к целям)'), trackRtsEnabled, (b) => {
 		trackRtsEnabled = b;
 		Core.settings.put('qol-track-rts', b);
 		if (!b) {
 			unitCommanders = {};
 			rtsHistory = {};
 		}
-		notify('[lightgray]RTS Tracking ' + (b ? '[green]ON' : '[scarlet]OFF'));
+		notify(L10n('[lightgray]RTS Tracking ', '[lightgray]Отслеживание RTS: ') + (b ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 	}).pad(3).left().row();
 
-	c1.check('Reconstructor Rally Tracking', trackRecEnabled, (b) => {
+	c1.check(L10n('Reconstructor Rally Tracking', 'Отслеживать точки сбора реконструкторов'), trackRecEnabled, (b) => {
 		trackRecEnabled = b;
 		Core.settings.put('qol-track-rec', b);
 		if (!b) rallyPoints = [];
-		notify('[lightgray]Rally Tracking ' + (b ? '[green]ON' : '[scarlet]OFF'));
+		notify(L10n('[lightgray]Rally Tracking ', '[lightgray]Отслеживание точек сбора: ') + (b ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 	}).pad(3).left().row();
 
-	c1.check('Notify On New RTS Commands', trackRtsNotify, (b) => {
+	c1.check(L10n('Notify On New RTS Commands', 'Уведомлять о новых RTS-приказах'), trackRtsNotify, (b) => {
 		trackRtsNotify = b;
 		Core.settings.put('qol-track-rts-notify', b);
 		if (!b) {
 			rtsHistory = {};
 			lastRallyPoints = {};
 		}
-		notify('[lightgray]RTS Notify ' + (b ? '[green]ON' : '[scarlet]OFF'));
+		notify(L10n('[lightgray]RTS Notify ', '[lightgray]Уведомления RTS: ') + (b ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 	}).pad(3).left().row();
 
-	c1.check('Red Alert Circle On Enemy Orders', trackRtsCircle, (b) => {
+	c1.check(L10n('Red Alert Circle On Enemy Orders', 'Красный круг тревоги при приказах врага'), trackRtsCircle, (b) => {
 		trackRtsCircle = b;
 		Core.settings.put('qol-track-rts-circle', b);
 		if (!b) rtsAlerts.length = 0;
-		notify('[lightgray]RTS Alert Circle ' + (b ? '[green]ON' : '[scarlet]OFF'));
+		notify(L10n('[lightgray]RTS Alert Circle ', '[lightgray]Круг тревоги RTS: ') + (b ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 	}).pad(3).left().row();
 
-	c1.check('Also Report Own Orders', trackRtsOwn, (b) => {
+	c1.check(L10n('Also Report Own Orders', 'Сообщать и о своих приказах'), trackRtsOwn, (b) => {
 		trackRtsOwn = b;
 		Core.settings.put('qol-track-rts-own', b);
-		notify('[lightgray]Own Orders ' + (b ? '[green]ON' : '[scarlet]OFF'));
+		notify(L10n('[lightgray]Own Orders ', '[lightgray]Свои приказы: ') + (b ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 	}).pad(3).left().row();
 
 	root.row();
 
 	// 2. Tracked Player Card
-	let c2 = createCard('Tracked Target', 'ffd37f');
-	let pName = trackedPlayer ? ('[accent]' + trackedPlayer.name + '[]') : '[gray]None (no active target)[]';
-	c2.add('[lightgray]Current Target: ' + pName).left().padBottom(6).row();
+	let c2 = createCard(L10n('Tracked Target', 'Отслеживаемая цель'), 'ffd37f');
+	let pName = trackedPlayer ? ('[accent]' + trackedPlayer.name + '[]') : L10n('[gray]None (no active target)[]', '[gray]Нет (цель не выбрана)[]');
+	c2.add(L10n('[lightgray]Current Target: ', '[lightgray]Текущая цель: ') + pName).left().padBottom(6).row();
 
 	let hasOtherPlayers = false;
 	if (Vars.state && Vars.state.isGame() && Groups.player) {
@@ -450,13 +451,13 @@ function showTrackSettingsDialog() {
 			pLabel.get().setEllipsis(true);
 
 			let isCurrent = (trackedPlayer === p);
-			pRow.button(isCurrent ? '[#ff5555]Untrack[]' : '[#73d216]Track[]', Styles.grayt, () => {
+			pRow.button(isCurrent ? L10n('[#ff5555]Untrack[]', '[#ff5555]Не следить[]') : L10n('[#73d216]Track[]', '[#73d216]Следить[]'), Styles.grayt, () => {
 				if (isCurrent) {
 					trackedPlayer = null;
-					notify('[lightgray]Stopped tracking player');
+					notify(L10n('[lightgray]Stopped tracking player', '[lightgray]Слежение за игроком прекращено'));
 				} else {
 					trackedPlayer = p;
-					notify('[green]Now tracking [accent]' + p.name);
+					notify(L10n('[green]Now tracking [accent]', '[green]Теперь следим за [accent]') + p.name);
 				}
 				d.hide();
 				showTrackSettingsDialog();
@@ -466,13 +467,13 @@ function showTrackSettingsDialog() {
 	}
 
 	if (!hasOtherPlayers) {
-		c2.add('[gray]No other players on server. In multiplayer, players will appear here for 1-click tracking.[]').fontScale(0.85).left().growX().wrap().padBottom(4).row();
+		c2.add(L10n('[gray]No other players on server. In multiplayer, players will appear here for 1-click tracking.[]', '[gray]На сервере нет других игроков. В сетевой игре они появятся здесь, и следить можно будет в 1 клик.[]')).fontScale(0.85).left().growX().wrap().padBottom(4).row();
 	}
 
 	if (trackedPlayer) {
-		let stopBtn = c2.button('[#ff5555]Stop Tracking[]', Styles.grayt, () => {
+		let stopBtn = c2.button(L10n('[#ff5555]Stop Tracking[]', '[#ff5555]Прекратить слежение[]'), Styles.grayt, () => {
 			trackedPlayer = null;
-			notify('[lightgray]Stopped tracking player');
+			notify(L10n('[lightgray]Stopped tracking player', '[lightgray]Слежение за игроком прекращено'));
 			d.hide();
 			showTrackSettingsDialog();
 		}).size(160, 34).left().padTop(4).get();
@@ -502,7 +503,7 @@ interceptor.add('track', (args) => {
 	if (arg1 === 'notify' || arg1 === 'n') {
 		trackRtsNotify = interceptor.parseToggle(trackRtsNotify, args[2]);
 		Core.settings.put('qol-track-rts-notify', trackRtsNotify);
-		notify('[lightgray]RTS Notify ' + (trackRtsNotify ? '[green]ON' : '[scarlet]OFF'));
+		notify(L10n('[lightgray]RTS Notify ', '[lightgray]Уведомления RTS: ') + (trackRtsNotify ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 		if (!trackRtsNotify) {
 			rtsHistory = {};
 			lastRallyPoints = {};
@@ -513,7 +514,7 @@ interceptor.add('track', (args) => {
 	if (arg1 === 'rts') {
 		trackRtsEnabled = interceptor.parseToggle(trackRtsEnabled, args[2]);
 		Core.settings.put('qol-track-rts', trackRtsEnabled);
-		notify('[lightgray]RTS Tracking ' + (trackRtsEnabled ? '[green]ON' : '[scarlet]OFF'));
+		notify(L10n('[lightgray]RTS Tracking ', '[lightgray]Отслеживание RTS: ') + (trackRtsEnabled ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 		if (!trackRtsEnabled) unitCommanders = {};
 		return;
 	}
@@ -521,7 +522,7 @@ interceptor.add('track', (args) => {
 	if (arg1 === 'rec') {
 		trackRecEnabled = interceptor.parseToggle(trackRecEnabled, args[2]);
 		Core.settings.put('qol-track-rec', trackRecEnabled);
-		notify('[lightgray]Rally Tracking ' + (trackRecEnabled ? '[green]ON' : '[scarlet]OFF'));
+		notify(L10n('[lightgray]Rally Tracking ', '[lightgray]Отслеживание точек сбора: ') + (trackRecEnabled ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 		if (!trackRecEnabled) rallyPoints = [];
 		return;
 	}
@@ -530,14 +531,14 @@ interceptor.add('track', (args) => {
 		trackRtsCircle = interceptor.parseToggle(trackRtsCircle, args[2]);
 		Core.settings.put('qol-track-rts-circle', trackRtsCircle);
 		if (!trackRtsCircle) rtsAlerts.length = 0;
-		notify('[lightgray]RTS Alert Circle ' + (trackRtsCircle ? '[green]ON' : '[scarlet]OFF'));
+		notify(L10n('[lightgray]RTS Alert Circle ', '[lightgray]Круг тревоги RTS: ') + (trackRtsCircle ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 		return;
 	}
 
 	if (arg1 === 'own' || arg1 === 'o') {
 		trackRtsOwn = interceptor.parseToggle(trackRtsOwn, args[2]);
 		Core.settings.put('qol-track-rts-own', trackRtsOwn);
-		notify('[lightgray]Own Orders ' + (trackRtsOwn ? '[green]ON' : '[scarlet]OFF'));
+		notify(L10n('[lightgray]Own Orders ', '[lightgray]Свои приказы: ') + (trackRtsOwn ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 		return;
 	}
 
@@ -548,9 +549,9 @@ interceptor.add('track', (args) => {
 		});
 		if (found) {
 			trackedPlayer = found;
-			notify('Tracking ' + found.name);
+			notify(L10n('Tracking ', 'Следим за ') + found.name);
 		} else {
-			notify('[scarlet]Player [white]' + args[1] + ' [scarlet]not found');
+			notify(L10n('[scarlet]Player [white]', '[scarlet]Игрок [white]') + args[1] + L10n(' [scarlet]not found', ' [scarlet]не найден'));
 		}
 	} else {
 		trackEnabled = interceptor.parseToggle(trackEnabled, arg1);
@@ -560,7 +561,7 @@ interceptor.add('track', (args) => {
 			unitCommanders = {};
 			rallyPoints = [];
 		}
-		notify('[lightgray]Tracking ' + (trackEnabled ? '[green]ON' : '[scarlet]OFF'));
+		notify(L10n('[lightgray]Tracking ', '[lightgray]Слежение: ') + (trackEnabled ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 	}
 });
 
@@ -680,7 +681,7 @@ Events.run(Trigger.draw, () => {
 // Expose this module's config dialog to the mod settings screen (gear button).
 require('pvp-tools/qol/core/settings-ui').register(
 	'features/track',
-	'Tracking',
+	L10n('Tracking', 'Слежение'),
 	showTrackSettingsDialog,
 	{ menuSafe: true }
 );

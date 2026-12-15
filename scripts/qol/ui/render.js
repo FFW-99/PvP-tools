@@ -17,6 +17,7 @@
 //   up while every other unit disappeared. Hiding the draw list instead works for
 //   all of them, is exact, and does not touch values the game logic reads.
 
+const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
 const ArcReflect = Packages.arc.util.Reflect;
@@ -176,7 +177,7 @@ interceptor.add('render', (args) => {
 	let subcmd = args[1].toLowerCase();
 
 	if (args[2] && !interceptor.isBooleanArg(args[2])) {
-		notify('[lightgray]Usage: !render ' + subcmd + ' <1/0?>');
+		notify(L10n('[lightgray]Usage: !render ', '[lightgray]Использование: !render ') + subcmd + ' <1/0?>');
 		return;
 	}
 
@@ -184,20 +185,20 @@ interceptor.add('render', (args) => {
 		renderBullets = interceptor.parseToggle(renderBullets, args[2]);
 		Core.settings.put('qol-render-bullets', renderBullets);
 		applyRenderSettings();
-		notify('[lightgray]Bullets ' + (renderBullets ? '[green]ON' : '[scarlet]OFF'));
+		notify(L10n('[lightgray]Bullets ', '[lightgray]Пули: ') + (renderBullets ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 	} else if (subcmd === 'unit') {
 		renderUnits = interceptor.parseToggle(renderUnits, args[2]);
 		Core.settings.put('qol-render-units', renderUnits);
-		notify('[lightgray]Units ' + (renderUnits ? '[green]ON' : '[scarlet]OFF'));
+		notify(L10n('[lightgray]Units ', '[lightgray]Юниты: ') + (renderUnits ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 	} else if (subcmd === 'block') {
 		renderBlocks = interceptor.parseToggle(renderBlocks, args[2]);
 		Core.settings.put('qol-render-blocks', renderBlocks);
-		notify('[lightgray]Blocks ' + (renderBlocks ? '[green]ON' : '[scarlet]OFF'));
+		notify(L10n('[lightgray]Blocks ', '[lightgray]Постройки: ') + (renderBlocks ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 	} else if (subcmd === 'layer') {
 		renderLayers = interceptor.parseToggle(renderLayers, args[2]);
 		Core.settings.put('qol-render-layers', renderLayers);
 		applyRenderSettings();
-		notify('[lightgray]Block Layers ' + (renderLayers ? '[green]ON' : '[scarlet]OFF'));
+		notify(L10n('[lightgray]Block Layers ', '[lightgray]Слои построек: ') + (renderLayers ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 	} else {
 		notify('[lightgray]!render <bullet|unit|block|layer> <1/0?>');
 	}

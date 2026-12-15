@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
 const uiUtils = require('pvp-tools/qol/ui/utils');
@@ -607,7 +608,7 @@ function createCorePanel(team) {
 
 	// Header row: [Team Core] + [Gear Settings]
 	let headerTable = table.table().growX().padBottom(Math.max(1, Math.round(2 * s))).get();
-	let titleLabel = headerTable.add('[#' + team.color.toString() + ']' + team.name + ' Core[]')
+	let titleLabel = headerTable.add('[#' + team.color.toString() + ']' + team.name + L10n(' Core[]', ' Ядро[]'))
 		.style(Styles.outlineLabel).fontScale(0.84 * s).left().growX().get();
 	let gearSize = Math.max(14, Math.round(18 * s));
 	headerTable.button(Icon.settings, Styles.clearNonei, () => {
@@ -748,7 +749,7 @@ function rebuildItemGrid(pData, possibleItems) {
 function updatePowerContainer(p, powerInfo) {
 	if (!powerInfo || powerInfo.grids.length === 0) {
 		p.powerBarTable.clearChildren();
-		p.powerSubLabel.setText('[lightgray]No Power Grid[]');
+		p.powerSubLabel.setText(L10n('[lightgray]No Power Grid[]', '[lightgray]Нет энергосети[]'));
 		p.powerBarCount = 0;
 		return;
 	}
@@ -816,19 +817,19 @@ function updatePowerContainer(p, powerInfo) {
 function renderBuildPlanGrid(gridContainer, titleLabel, buildInfo, core) {
 	if (!buildInfo || buildInfo.totalPlans === 0) {
 		gridContainer.clearChildren();
-		if (titleLabel) titleLabel.setText('[accent]Build Plans: 0[]');
+		if (titleLabel) titleLabel.setText(L10n('[accent]Build Plans: 0[]', '[accent]Планы стройки: 0[]'));
 		return;
 	}
 
 	let s = cfg.uiScale || 1.0;
-	let timeStr = buildInfo.estSeconds.toFixed(1) + 's';
+	let timeStr = buildInfo.estSeconds.toFixed(1) + L10n('s', 'с');
 	let speedDesc = buildInfo.totalSpeed.toFixed(1) + 'x';
 	if (buildInfo.helpersCount > 0) {
-		speedDesc += ' [lightgray](+' + buildInfo.helpersCount + ' helpers)[]';
+		speedDesc += ' [lightgray](+' + buildInfo.helpersCount + L10n(' helpers)[]', ' помощн.)[]');
 	}
 
 	if (titleLabel) {
-		titleLabel.setText('[accent]Plans (' + buildInfo.totalPlans + ')[] [lightgray]• ~' + timeStr + ' (' + speedDesc + ')[]');
+		titleLabel.setText(L10n('[accent]Plans (', '[accent]Планы (') + buildInfo.totalPlans + ')[] [lightgray]• ~' + timeStr + ' (' + speedDesc + ')[]');
 	}
 
 	gridContainer.clearChildren();
@@ -887,7 +888,7 @@ function toggleCorePanel(team) {
 		createCorePanel(team);
 		nowOn = true;
 	}
-	notify('[lightgray]Core HUD [#' + team.color.toString() + ']' + team.name + (nowOn ? ' [green]ON' : ' [scarlet]OFF'));
+	notify(L10n('[lightgray]Core HUD [#', '[lightgray]HUD ядра [#') + team.color.toString() + ']' + team.name + (nowOn ? L10n(' [green]ON', ' [green]ВКЛ') : L10n(' [scarlet]OFF', ' [scarlet]ВЫКЛ')));
 }
 
 function closeAllPanels() {
@@ -899,13 +900,13 @@ function closeAllPanels() {
 	}
 	itemRecorders = {};
 	cachedTeamPowerGraphs = {};
-	if (count > 0) notify('[lightgray]All HUD panels [scarlet]closed');
-	else notify('[lightgray]No HUD panels were open');
+	if (count > 0) notify(L10n('[lightgray]All HUD panels [scarlet]closed', '[lightgray]Все панели HUD [scarlet]закрыты'));
+	else notify(L10n('[lightgray]No HUD panels were open', '[lightgray]Открытых панелей HUD не было'));
 }
 
 // ---------------- Settings Dialog ----------------
 function openSettingsDialog() {
-	let dialog = new BaseDialog('Core & Info HUD Config');
+	let dialog = new BaseDialog(L10n('Core & Info HUD Config', 'Настройки HUD ядра и информации'));
 	dialog.addCloseButton();
 
 	let root = new Table();
@@ -921,9 +922,9 @@ function openSettingsDialog() {
 	}
 
 	// 1. Core & Resources Card
-	let c1 = createCard('Core & Resources', '73d216');
+	let c1 = createCard(L10n('Core & Resources', 'Ядро и ресурсы'), '73d216');
 
-	c1.check('Show Core Resources Grid', cfg.showCoreItems, (b) => {
+	c1.check(L10n('Show Core Resources Grid', 'Показывать таблицу ресурсов ядра'), cfg.showCoreItems, (b) => {
 		cfg.showCoreItems = b;
 		saveCfg();
 		for (let id in corePanels) {
@@ -933,7 +934,7 @@ function openSettingsDialog() {
 		}
 	}).pad(3).left().row();
 
-	c1.check('Show +/- Resource Rates (10s avg)', cfg.showRates, (b) => {
+	c1.check(L10n('Show +/- Resource Rates (10s avg)', 'Показывать прирост/расход ресурсов +/- (среднее за 10с)'), cfg.showRates, (b) => {
 		cfg.showRates = b;
 		saveCfg();
 		for (let id in corePanels) {
@@ -941,7 +942,7 @@ function openSettingsDialog() {
 		}
 	}).pad(3).left().row();
 
-	c1.check('Smart Hide (hide empty until stored, red if depleted)', cfg.hideEmpty, (b) => {
+	c1.check(L10n('Smart Hide (hide empty until stored, red if depleted)', 'Умное скрытие (пустые скрыты до появления, закончившиеся красные)'), cfg.hideEmpty, (b) => {
 		cfg.hideEmpty = b;
 		saveCfg();
 		for (let id in corePanels) {
@@ -952,9 +953,9 @@ function openSettingsDialog() {
 	root.row();
 
 	// 2. Power & Construction Card
-	let c2 = createCard('Power & Construction', 'ffd37f');
+	let c2 = createCard(L10n('Power & Construction', 'Энергия и стройка'), 'ffd37f');
 
-	c2.check('Show Power & Battery Bar', cfg.showPower, (b) => {
+	c2.check(L10n('Show Power & Battery Bar', 'Показывать полосу энергии и батарей'), cfg.showPower, (b) => {
 		cfg.showPower = b;
 		saveCfg();
 		for (let id in corePanels) {
@@ -964,7 +965,7 @@ function openSettingsDialog() {
 		}
 	}).pad(3).left().row();
 
-	c2.check('Split Disconnected Power Grids into separate bars', cfg.splitPower, (b) => {
+	c2.check(L10n('Split Disconnected Power Grids into separate bars', 'Отдельные полосы для несвязанных энергосетей'), cfg.splitPower, (b) => {
 		cfg.splitPower = b;
 		saveCfg();
 		for (let id in corePanels) {
@@ -974,7 +975,7 @@ function openSettingsDialog() {
 		}
 	}).pad(3).left().row();
 
-	c2.check('Show Build Plan Cost (auto-hides when no plans)', cfg.showBuildCost, (b) => {
+	c2.check(L10n('Show Build Plan Cost (auto-hides when no plans)', 'Показывать стоимость планов стройки (скрывается без планов)'), cfg.showBuildCost, (b) => {
 		cfg.showBuildCost = b;
 		saveCfg();
 		for (let id in corePanels) {
@@ -987,16 +988,16 @@ function openSettingsDialog() {
 	root.row();
 
 	// 3. Layout & Appearance Card (Smooth Interactive Sliders)
-	let c3 = createCard('Layout & Appearance', '84c8ff');
+	let c3 = createCard(L10n('Layout & Appearance', 'Расположение и внешний вид'), '84c8ff');
 
 	// Grid Columns slider
-	let colLabel = c3.add('[lightgray]Grid Columns: [accent]' + cfg.columns + '[]').growX().left().pad(2).get();
+	let colLabel = c3.add(L10n('[lightgray]Grid Columns: [accent]', '[lightgray]Столбцы таблицы: [accent]') + cfg.columns + '[]').growX().left().pad(2).get();
 	c3.row();
 	c3.slider(2, 8, 1, cfg.columns, (v) => {
 		let val = Math.round(v);
 		if (val !== cfg.columns) {
 			cfg.columns = val;
-			colLabel.setText('[lightgray]Grid Columns: [accent]' + val + '[]');
+			colLabel.setText(L10n('[lightgray]Grid Columns: [accent]', '[lightgray]Столбцы таблицы: [accent]') + val + '[]');
 			saveCfg();
 			for (let id in corePanels) {
 				corePanels[id].lastItemsCount = -1;
@@ -1005,13 +1006,13 @@ function openSettingsDialog() {
 	}).growX().padBottom(6).row();
 
 	// UI Scale slider
-	let scaleLabel = c3.add('[lightgray]UI Scale: [accent]' + Math.round(cfg.uiScale * 100) + '%[]').growX().left().pad(2).get();
+	let scaleLabel = c3.add(L10n('[lightgray]UI Scale: [accent]', '[lightgray]Масштаб интерфейса: [accent]') + Math.round(cfg.uiScale * 100) + '%[]').growX().left().pad(2).get();
 	c3.row();
 	c3.slider(0.65, 1.40, 0.05, cfg.uiScale, (v) => {
 		let val = Math.round(v * 100) / 100;
 		if (Math.abs(val - cfg.uiScale) >= 0.04) {
 			cfg.uiScale = val;
-			scaleLabel.setText('[lightgray]UI Scale: [accent]' + Math.round(val * 100) + '%[]');
+			scaleLabel.setText(L10n('[lightgray]UI Scale: [accent]', '[lightgray]Масштаб интерфейса: [accent]') + Math.round(val * 100) + '%[]');
 			saveCfg();
 			recreateAllPanels();
 		}
@@ -1019,12 +1020,12 @@ function openSettingsDialog() {
 
 	// Background Opacity slider
 	let curOp = cfg.bgOpacity !== undefined ? cfg.bgOpacity : 0.85;
-	let opLabel = c3.add('[lightgray]BG Opacity: [accent]' + Math.round(curOp * 100) + '%[]').growX().left().pad(2).get();
+	let opLabel = c3.add(L10n('[lightgray]BG Opacity: [accent]', '[lightgray]Непрозрачность фона: [accent]') + Math.round(curOp * 100) + '%[]').growX().left().pad(2).get();
 	c3.row();
 	c3.slider(0.30, 1.00, 0.05, curOp, (v) => {
 		let val = Math.round(v * 100) / 100;
 		cfg.bgOpacity = val;
-		opLabel.setText('[lightgray]BG Opacity: [accent]' + Math.round(val * 100) + '%[]');
+		opLabel.setText(L10n('[lightgray]BG Opacity: [accent]', '[lightgray]Непрозрачность фона: [accent]') + Math.round(val * 100) + '%[]');
 		saveCfg();
 		for (let id in corePanels) {
 			corePanels[id].table.setColor(1, 1, 1, val);
@@ -1038,7 +1039,7 @@ function openSettingsDialog() {
 	actCard.margin(8);
 	let actRow = actCard.table().center().get();
 
-	actRow.button('[#73d216]Enable All Teams[]', Styles.grayt, () => {
+	actRow.button(L10n('[#73d216]Enable All Teams[]', '[#73d216]Все команды[]'), Styles.grayt, () => {
 		if (Vars.state && Vars.state.teams) {
 			Vars.state.teams.getActive().each((t) => {
 				if (t.hasCore() || t.core() != null) {
@@ -1046,10 +1047,10 @@ function openSettingsDialog() {
 				}
 			});
 		}
-		notify('[green]Enabled HUDs for all active teams');
+		notify(L10n('[green]Enabled HUDs for all active teams', '[green]HUD включён для всех активных команд'));
 	}).size(160, 36).padRight(8);
 
-	actRow.button('[accent]Reset Positions[]', Styles.grayt, () => {
+	actRow.button(L10n('[accent]Reset Positions[]', '[accent]Сбросить позиции[]'), Styles.grayt, () => {
 		for (let id in corePanels) {
 			Core.settings.remove('coreinfo-' + id + '-x');
 			Core.settings.remove('coreinfo-' + id + '-y');
@@ -1059,10 +1060,10 @@ function openSettingsDialog() {
 			Core.settings.remove('coreinfo-' + id + '-offsetY');
 		}
 		recreateAllPanels();
-		notify('[lightgray]HUD positions reset');
+		notify(L10n('[lightgray]HUD positions reset', '[lightgray]Позиции HUD сброшены'));
 	}).size(150, 36).padRight(8);
 
-	actRow.button('[#ff5555]Close All HUDs[]', Styles.grayt, () => {
+	actRow.button(L10n('[#ff5555]Close All HUDs[]', '[#ff5555]Закрыть все HUD[]'), Styles.grayt, () => {
 		closeAllPanels();
 	}).size(150, 36);
 
@@ -1134,7 +1135,7 @@ interceptor.add('core', (args) => {
 				delete corePanels[id];
 			}
 		}
-		notify('[lightgray]Core info enabled for [green]all active cores');
+		notify(L10n('[lightgray]Core info enabled for [green]all active cores', '[lightgray]Информация включена для [green]всех активных ядер'));
 		return;
 	}
 
@@ -1149,7 +1150,7 @@ interceptor.add('core', (args) => {
 	if (found) {
 		toggleCorePanel(found);
 	} else {
-		notify('[scarlet]Unknown command or team: [white]' + args[1] + '[lightgray]. Type !core for UI');
+		notify(L10n('[scarlet]Unknown command or team: [white]', '[scarlet]Неизвестная команда или фракция: [white]') + args[1] + L10n('[lightgray]. Type !core for UI', '[lightgray]. Введите !core для меню'));
 	}
 });
 
@@ -1298,7 +1299,7 @@ Events.run(Trigger.update, () => {
 // Expose this module's config dialog to the mod settings screen (gear button).
 require('pvp-tools/qol/core/settings-ui').register(
 	'ui/core',
-	'Core Resources',
+	L10n('Core Resources', 'Ресурсы ядра'),
 	openSettingsDialog,
 	{ menuSafe: true }
 );

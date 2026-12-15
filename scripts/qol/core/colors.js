@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const interceptor = require('pvp-tools/qol/core/interceptor');
 
 const mColor = Packages.arc.graphics.Color;
@@ -80,7 +81,7 @@ function openColorsDialog() {
 
 	if (colors.length === 0) return;
 
-	let dialog = new mBaseDialog('Palette & Custom Colors');
+	let dialog = new mBaseDialog(L10n('Palette & Custom Colors', 'Палитра и свои цвета'));
 	dialog.addCloseButton();
 
 	let root = new mTable();
@@ -95,7 +96,7 @@ function openColorsDialog() {
 		return card;
 	}
 
-	let c1 = createCard('Color Swatches (Hex RGBA / RRGGBBAA)', 'f1fa8c');
+	let c1 = createCard(L10n('Color Swatches (Hex RGBA / RRGGBBAA)', 'Образцы цветов (Hex RGBA / RRGGBBAA)'), 'f1fa8c');
 
 	colors.forEach((c) => {
 		let row = c1.table().growX().pad(2).get();
@@ -142,7 +143,7 @@ function openColorsDialog() {
 	actCard.margin(8);
 	let actRow = actCard.table().center().get();
 
-	actRow.button('[accent]Reset All Colors[]', mStyles.grayt, () => {
+	actRow.button(L10n('[accent]Reset All Colors[]', '[accent]Сбросить все цвета[]'), mStyles.grayt, () => {
 		colors.forEach((c) => {
 			c.obj.set(mColor.valueOf(c.def));
 			mCore.settings.remove(PREFIX + c.name);
@@ -168,7 +169,7 @@ interceptor.add('colors', openColorsDialog);
 // Expose this module's config dialog to the mod settings screen (gear button).
 require('pvp-tools/qol/core/settings-ui').register(
 	'core/colors',
-	'Colors',
+	L10n('Colors', 'Цвета'),
 	openColorsDialog,
 	{ menuSafe: true }
 );

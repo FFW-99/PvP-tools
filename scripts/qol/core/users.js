@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const interceptor = require('pvp-tools/qol/core/interceptor');
 const notify      = require('pvp-tools/qol/core/logger').notify;
 
@@ -215,7 +216,7 @@ Events.run(Trigger.update, function() {
             if (trk.hasMoved && trk.score >= 25 && !trk.confirmed) {
                 trk.confirmed = true;
                 modUsers[idKey] = { name: name, lastSeen: now };
-                notify('[cyan]' + name + ' [lightgray]is using QoL Control!');
+                notify('[cyan]' + name + L10n(' [lightgray]is using QoL Control!', ' [lightgray]использует QoL Control!'));
                 sendHelloUntil = now + 4000;
             }
 
@@ -247,8 +248,8 @@ interceptor.add('user', function(args) {
         if (now - modUsers[u].lastSeen < EXPIRE_MS)
             lines.push('[cyan]' + modUsers[u].name);
     notify(lines.length === 0
-        ? '[lightgray]No QoL users detected yet.'
-        : '[accent]QoL users (' + lines.length + '):\n' + lines.join('\n'));
+        ? L10n('[lightgray]No QoL users detected yet.', '[lightgray]Пользователи QoL пока не найдены.')
+        : L10n('[accent]QoL users (', '[accent]Пользователи QoL (') + lines.length + '):\n' + lines.join('\n'));
 });
 
 interceptor.add('users', function(args) {
@@ -257,6 +258,6 @@ interceptor.add('users', function(args) {
         if (now - modUsers[u].lastSeen < EXPIRE_MS)
             lines.push('[cyan]' + modUsers[u].name);
     notify(lines.length === 0
-        ? '[lightgray]No QoL users detected yet.'
-        : '[accent]QoL users (' + lines.length + '):\n' + lines.join('\n'));
+        ? L10n('[lightgray]No QoL users detected yet.', '[lightgray]Пользователи QoL пока не найдены.')
+        : L10n('[accent]QoL users (', '[accent]Пользователи QoL (') + lines.length + '):\n' + lines.join('\n'));
 });

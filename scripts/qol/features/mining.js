@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
 
@@ -323,7 +324,7 @@ Events.on(WorldLoadEvent, () => {
 });
 
 function showMiningSettingsDialog() {
-	let d = new BaseDialog('Mining Controller Config');
+	let d = new BaseDialog(L10n('Mining Controller Config', 'Настройки управления добычей'));
 	d.addCloseButton();
 
 	let root = new Table();
@@ -342,16 +343,16 @@ function showMiningSettingsDialog() {
 		root.clearChildren();
 
 		// 1. Status & Timing Card
-		let c1 = createCard('Mining Status & Execution', '73d216');
+		let c1 = createCard(L10n('Mining Status & Execution', 'Состояние и запуск добычи'), '73d216');
 
 		let statusRow = c1.table().growX().pad(2).get();
-		statusRow.add('[lightgray]Mining Engine: []').left().padRight(8);
-		let statusBtn = statusRow.button(miningTask ? '[#73d216]● RUNNING[]' : '[#ff5555]■ STOPPED[]', Styles.grayt, () => {
+		statusRow.add(L10n('[lightgray]Mining Engine: []', '[lightgray]Автодобыча: []')).left().padRight(8);
+		let statusBtn = statusRow.button(miningTask ? L10n('[#73d216]● RUNNING[]', '[#73d216]● РАБОТАЕТ[]') : L10n('[#ff5555]■ STOPPED[]', '[#ff5555]■ ОСТАНОВЛЕНА[]'), Styles.grayt, () => {
 			if (miningTask) {
 				miningTask.cancel();
 				miningTask = null;
 				stopIdleTracker();
-				notify('[scarlet]Mining stopped');
+				notify(L10n('[scarlet]Mining stopped', '[scarlet]Добыча остановлена'));
 			} else {
 				let interval = state.interval || 5;
 				if (interval <= 0) interval = 5;
@@ -366,19 +367,19 @@ function showMiningSettingsDialog() {
 					}
 				}, 0, interval);
 				startIdleTracker();
-				notify('[green]Mining started ([accent]' + interval + '[green]s)');
+				notify(L10n('[green]Mining started ([accent]', '[green]Добыча запущена ([accent]') + interval + L10n('[green]s)', '[green]с)'));
 			}
 			render();
 		}).size(180, 36).get();
 		c1.row();
 
-		let ivLabel = c1.add('[lightgray]Update Interval: [accent]' + state.interval + ' sec[]').left().pad(2).get();
+		let ivLabel = c1.add(L10n('[lightgray]Update Interval: [accent]', '[lightgray]Интервал обновления: [accent]') + state.interval + L10n(' sec[]', ' сек[]')).left().pad(2).get();
 		c1.row();
 		c1.slider(1, 30, 1, state.interval, (v) => {
 			let val = Math.round(v);
 			if (val !== state.interval) {
 				state.interval = val;
-				ivLabel.setText('[lightgray]Update Interval: [accent]' + val + ' sec[]');
+				ivLabel.setText(L10n('[lightgray]Update Interval: [accent]', '[lightgray]Интервал обновления: [accent]') + val + L10n(' sec[]', ' сек[]'));
 				if (miningTask) {
 					miningTask.cancel();
 					miningTask = Timer.schedule(() => {
@@ -388,18 +389,18 @@ function showMiningSettingsDialog() {
 			}
 		}).growX().padBottom(6).row();
 
-		let freeLabel = c1.add('[lightgray]Reserve Free Units: [accent]' + state.freePercent + '%[]').left().pad(2).get();
+		let freeLabel = c1.add(L10n('[lightgray]Reserve Free Units: [accent]', '[lightgray]Резерв свободных юнитов: [accent]') + state.freePercent + '%[]').left().pad(2).get();
 		c1.row();
 		c1.slider(0, 90, 5, state.freePercent, (v) => {
 			let val = Math.round(v);
 			state.freePercent = val;
-			freeLabel.setText('[lightgray]Reserve Free Units: [accent]' + val + '%[]');
+			freeLabel.setText(L10n('[lightgray]Reserve Free Units: [accent]', '[lightgray]Резерв свободных юнитов: [accent]') + val + '%[]');
 		}).growX().padBottom(6).row();
 
 		root.row();
 
 		// 2. Mining Fleet Units Card
-		let c2 = createCard('Mining Fleet Units', '8be9fd');
+		let c2 = createCard(L10n('Mining Fleet Units', 'Юниты-добытчики'), '8be9fd');
 		let unitGrid = c2.table().growX().padBottom(4).get();
 		let col = 0;
 		for (let uName in state.units) {
@@ -419,11 +420,11 @@ function showMiningSettingsDialog() {
 		c2.row();
 
 		let unitActRow = c2.table().left().padTop(4).get();
-		unitActRow.button('Enable All', Styles.grayt, () => {
+		unitActRow.button(L10n('Enable All', 'Включить все'), Styles.grayt, () => {
 			for (let u in state.units) state.units[u] = true;
 			render();
 		}).size(120, 32).padRight(8);
-		unitActRow.button('Disable All', Styles.grayt, () => {
+		unitActRow.button(L10n('Disable All', 'Выключить все'), Styles.grayt, () => {
 			for (let u in state.units) state.units[u] = false;
 			render();
 		}).size(120, 32);
@@ -431,7 +432,7 @@ function showMiningSettingsDialog() {
 		root.row();
 
 		// 3. Target Resources Card
-		let c3 = createCard('Target Resources to Mine', 'ffd37f');
+		let c3 = createCard(L10n('Target Resources to Mine', 'Ресурсы для добычи'), 'ffd37f');
 		let itemGrid = c3.table().growX().padBottom(4).get();
 		let iCol = 0;
 		for (let iName in state.items) {
@@ -453,11 +454,11 @@ function showMiningSettingsDialog() {
 		c3.row();
 
 		let itemActRow = c3.table().left().padTop(4).get();
-		itemActRow.button('Select All', Styles.grayt, () => {
+		itemActRow.button(L10n('Select All', 'Выбрать все'), Styles.grayt, () => {
 			for (let it in state.items) state.items[it] = true;
 			render();
 		}).size(120, 32).padRight(8);
-		itemActRow.button('Deselect All', Styles.grayt, () => {
+		itemActRow.button(L10n('Deselect All', 'Снять все'), Styles.grayt, () => {
 			for (let it in state.items) state.items[it] = false;
 			render();
 		}).size(120, 32);
@@ -465,7 +466,7 @@ function showMiningSettingsDialog() {
 		root.row();
 
 		// 4. Exclusion Matrix Card
-		let c4 = createCard('Unit Resource Exclusion Matrix', 'ff79c6');
+		let c4 = createCard(L10n('Unit Resource Exclusion Matrix', 'Таблица исключений: юниты и ресурсы'), 'ff79c6');
 		let ignoreTable = c4.table().growX().padBottom(4).get();
 		ignoreTable.left();
 
@@ -526,7 +527,7 @@ function showMiningSettingsDialog() {
 		actCard.margin(8);
 		let actRow = actCard.table().center().get();
 
-		actRow.button('[#73d216]Save Defaults[]', Icon.save, Styles.grayt, () => {
+		actRow.button(L10n('[#73d216]Save Defaults[]', '[#73d216]Сохранить по умолчанию[]'), Icon.save, Styles.grayt, () => {
 			try {
 				Core.settings.put('qol-mining-units', String(JSON.stringify(state.units)));
 				Core.settings.put('qol-mining-items', String(JSON.stringify(state.items)));
@@ -534,13 +535,13 @@ function showMiningSettingsDialog() {
 				Core.settings.put('qol-mining-free', new java.lang.Integer(state.freePercent));
 				Core.settings.put('qol-mining-interval', new java.lang.Integer(state.interval));
 				if (typeof Core.settings.forceSave === 'function') Core.settings.forceSave();
-				notify('[green]Mining settings saved');
+				notify(L10n('[green]Mining settings saved', '[green]Настройки добычи сохранены'));
 			} catch (err) {
-				notify('[scarlet]Save error: ' + err);
+				notify(L10n('[scarlet]Save error: ', '[scarlet]Ошибка сохранения: ') + err);
 			}
 		}).size(180, 38).padRight(10);
 
-		actRow.button('Close', Icon.cancel, Styles.grayt, () => {
+		actRow.button(L10n('Close', 'Закрыть'), Icon.cancel, Styles.grayt, () => {
 			d.hide();
 		}).size(140, 38);
 	}
@@ -570,8 +571,8 @@ const miningHandler = (args) => {
 			miningTask.cancel();
 			miningTask = null;
 			stopIdleTracker();
-			notify('[scarlet]Mining stopped');
-		} else notify('[lightgrey]Mining not running');
+			notify(L10n('[scarlet]Mining stopped', '[scarlet]Добыча остановлена'));
+		} else notify(L10n('[lightgrey]Mining not running', '[lightgrey]Добыча не запущена'));
 		return;
 	}
 
@@ -590,9 +591,9 @@ const miningHandler = (args) => {
 			if (typeof Core.settings.forceSave === 'function') {
 				Core.settings.forceSave();
 			}
-			notify('[green]Mining settings saved');
+			notify(L10n('[green]Mining settings saved', '[green]Настройки добычи сохранены'));
 		} catch (err) {
-			notify('[scarlet]Save error: ' + err);
+			notify(L10n('[scarlet]Save error: ', '[scarlet]Ошибка сохранения: ') + err);
 		}
 		return;
 	}
@@ -602,7 +603,7 @@ const miningHandler = (args) => {
 		if (isNaN(pct) || pct < 0 || pct > 100)
 			return notify('[lightgrey]!mining free <0-100>');
 		state.freePercent = pct;
-		notify('[green]Free units set to [accent]' + pct + '%');
+		notify(L10n('[green]Free units set to [accent]', '[green]Свободных юнитов: [accent]') + pct + '%');
 		return;
 	}
 
@@ -620,7 +621,7 @@ const miningHandler = (args) => {
 		state.interval = time;
 		if (time === 0) {
 			runMining();
-			notify('[green]Mining executed once');
+			notify(L10n('[green]Mining executed once', '[green]Добыча выполнена один раз'));
 		} else {
 			if (miningTask) miningTask.cancel();
 			miningTask = Timer.schedule(
@@ -637,7 +638,7 @@ const miningHandler = (args) => {
 				time
 			);
 			startIdleTracker();
-			notify('[green]Mining started ([accent]' + time + '[green]s)');
+			notify(L10n('[green]Mining started ([accent]', '[green]Добыча запущена ([accent]') + time + L10n('[green]s)', '[green]с)'));
 		}
 		return;
 	}
@@ -648,12 +649,12 @@ const miningHandler = (args) => {
 
 		let uName = args[2] ? String(args[2]).toLowerCase().trim() : '';
 		if (!state.units.hasOwnProperty(uName))
-			return notify('[scarlet]Unknown unit: ' + uName);
+			return notify(L10n('[scarlet]Unknown unit: ', '[scarlet]Неизвестный юнит: ') + uName);
 
 		let arg3 = args[3] ? String(args[3]).toLowerCase().trim() : '';
 		if (arg3 === 'clear') {
 			delete state.ignored[uName];
-			return notify('[green]Cleared ignores for ' + uName);
+			return notify(L10n('[green]Cleared ignores for ', '[green]Исключения очищены для ') + uName);
 		}
 
 		if (!state.ignored[uName]) state.ignored[uName] = {};
@@ -689,7 +690,7 @@ const miningHandler = (args) => {
 		if (Object.keys(state.ignored[uName]).length === 0)
 			delete state.ignored[uName];
 		if (changed.length > 0)
-			notify('[lightgrey]' + uName + ' ignores: ' + changed.join(' '));
+			notify('[lightgrey]' + uName + L10n(' ignores: ', ' игнорирует: ') + changed.join(' '));
 		return;
 	}
 
@@ -726,29 +727,29 @@ const miningHandler = (args) => {
 				igStr +=
 					'\n[lightgrey]' +
 					uName +
-					' ignores: [scarlet]' +
+					L10n(' ignores: [scarlet]', ' игнорирует: [scarlet]') +
 					igItems.join(', ');
 			}
 		}
 
 		let finalMsg =
-			'\n[lightgrey]State ' +
+			L10n('\n[lightgrey]State ', '\n[lightgrey]Состояние ') +
 			(miningTask
-				? '[lightgrey]Active ([accent]' +
+				? L10n('[lightgrey]Active ([accent]', '[lightgrey]Активна ([accent]') +
 					state.interval +
-					'[lightgrey]s)'
-				: '[scarlet]Inactive') +
-			'\n[lightgrey]Units ' +
+					L10n('[lightgrey]s)', '[lightgrey]с)')
+				: L10n('[scarlet]Inactive', '[scarlet]Неактивна')) +
+			L10n('\n[lightgrey]Units ', '\n[lightgrey]Юниты ') +
 			uStr +
-			'\n[lightgrey]Items ' +
+			L10n('\n[lightgrey]Items ', '\n[lightgrey]Ресурсы ') +
 			iStr +
-			'\n[lightgrey]Free ' +
+			L10n('\n[lightgrey]Free ', '\n[lightgrey]Свободные ') +
 			'[accent]' +
 			state.freePercent +
 			'%';
 
 		if (igStr !== '') finalMsg += igStr;
-		if (statsStr !== '') finalMsg += '\n\n[lightgrey]Stats:' + statsStr;
+		if (statsStr !== '') finalMsg += L10n('\n\n[lightgrey]Stats:', '\n\n[lightgrey]Статистика:') + statsStr;
 
 		notify(finalMsg);
 		return;
@@ -783,7 +784,7 @@ const miningHandler = (args) => {
 			}
 		}
 		if (changed.length > 0)
-			return notify('[lightgrey]Toggle ' + changed.join(' '));
+			return notify(L10n('[lightgrey]Toggle ', '[lightgrey]Переключено ') + changed.join(' '));
 	}
 
 	notify(
@@ -797,7 +798,7 @@ interceptor.add('m', miningHandler);
 // Expose the config dialog to the mod settings screen (gear button).
 require('pvp-tools/qol/core/settings-ui').register(
 	'features/mining',
-	'Mining',
+	L10n('Mining', 'Добыча'),
 	showMiningSettingsDialog,
 	{ menuSafe: true }
 );

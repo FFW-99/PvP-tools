@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const interceptor = require('pvp-tools/qol/core/interceptor');
 const notify = require('pvp-tools/qol/core/logger').notify;
 
@@ -64,12 +65,12 @@ function doOneSkip() {
 					} catch (e) {}
 				}
 				if (sent) {
-					notify('[accent]Skip wave request sent to server.');
+					notify(L10n('[accent]Skip wave request sent to server.', '[accent]Запрос на пропуск волны отправлен серверу.'));
 				} else {
-					notify('[red]Failed to send wave skip packet.');
+					notify(L10n('[red]Failed to send wave skip packet.', '[red]Не удалось отправить пакет пропуска волны.'));
 				}
 			} else {
-				notify('[red]Failed to resolve wave action.');
+				notify(L10n('[red]Failed to resolve wave action.', '[red]Не удалось определить действие пропуска волны.'));
 			}
 		} else {
 			var handled = false;
@@ -99,7 +100,7 @@ function doOneSkip() {
 			}
 		}
 	} catch (e) {
-		notify('[red]Error performing skip: ' + e);
+		notify(L10n('[red]Error performing skip: ', '[red]Ошибка при пропуске: ') + e);
 	}
 }
 
@@ -117,17 +118,17 @@ function startSkip(count) {
 	if (count <= 1) {
 		doOneSkip();
 		notify(
-			'[accent]Wave [white]' +
+			L10n('[accent]Wave [white]', '[accent]Волна [white]') +
 				(Vars.state.wave + 1) +
-				'[accent] incoming!'
+				L10n('[accent] incoming!', '[accent] наступает!')
 		);
 		return;
 	}
 
 	notify(
-		'[lightgray]Skipping [white]' +
+		L10n('[lightgray]Skipping [white]', '[lightgray]Пропускаем волны: [white]') +
 			count +
-			'[lightgray] waves... (run [white]!wave[lightgray] again to cancel)'
+			L10n('[lightgray] waves... (run [white]!wave[lightgray] again to cancel)', '[lightgray]... (введите [white]!wave[lightgray] ещё раз для отмены)')
 	);
 	skipLeft = count;
 
@@ -136,7 +137,7 @@ function startSkip(count) {
 			skipTask = null;
 			skipLeft = 0;
 			notify(
-				'[accent]Done. [lightgray]Now on wave [white]' +
+				L10n('[accent]Done. [lightgray]Now on wave [white]', '[accent]Готово. [lightgray]Сейчас волна [white]') +
 					Vars.state.wave +
 					'[lightgray].'
 			);
@@ -150,7 +151,7 @@ function startSkip(count) {
 			skipTask = null;
 			Timer.schedule(function () {
 				notify(
-					'[accent]Done. [lightgray]Now on wave [white]' +
+					L10n('[accent]Done. [lightgray]Now on wave [white]', '[accent]Готово. [lightgray]Сейчас волна [white]') +
 						Vars.state.wave +
 						'[lightgray].'
 				);
@@ -166,7 +167,7 @@ function startSkip(count) {
 		skipTask = null;
 		Timer.schedule(function () {
 			notify(
-				'[accent]Done. [lightgray]Now on wave [white]' +
+				L10n('[accent]Done. [lightgray]Now on wave [white]', '[accent]Готово. [lightgray]Сейчас волна [white]') +
 					Vars.state.wave +
 					'[lightgray].'
 			);
@@ -176,46 +177,46 @@ function startSkip(count) {
 
 interceptor.add('wave', function (args) {
 	if (!Vars.state.isGame()) {
-		notify('[red]Not in game.');
+		notify(L10n('[red]Not in game.', '[red]Вы не в игре.'));
 		return;
 	}
 
 	if (args[1] === 'status' || args[1] === 's') {
 		var r = Vars.state.rules;
 		notify(
-			'[accent]Wave info:\n' +
-				'[lightgray]Wave: [white]' +
+			L10n('[accent]Wave info:\n', '[accent]Информация о волне:\n') +
+				L10n('[lightgray]Wave: [white]', '[lightgray]Волна: [white]') +
 				Vars.state.wave +
 				'\n' +
-				'[lightgray]Enemies alive: [white]' +
+				L10n('[lightgray]Enemies alive: [white]', '[lightgray]Врагов в живых: [white]') +
 				Vars.state.enemies +
 				'\n' +
-				'[lightgray]Wave timer: [white]' +
+				L10n('[lightgray]Wave timer: [white]', '[lightgray]Таймер волны: [white]') +
 				Math.ceil(Vars.state.wavetime / 60) +
-				's\n' +
+				L10n('s\n', 'с\n') +
 				'[lightgray]waitEnemies: [white]' +
 				r.waitEnemies +
 				'\n' +
 				'[lightgray]waveSending: [white]' +
 				r.waveSending +
 				'\n' +
-				'[lightgray]waves enabled: [white]' +
+				L10n('[lightgray]waves enabled: [white]', '[lightgray]волны включены: [white]') +
 				r.waves +
 				'\n' +
-				'[lightgray]Admin: [white]' +
+				L10n('[lightgray]Admin: [white]', '[lightgray]Админ: [white]') +
 				Vars.player.admin
 		);
 		return;
 	}
 
 	if (!Vars.state.rules.waves) {
-		notify('[red]Waves are not enabled on this map.');
+		notify(L10n('[red]Waves are not enabled on this map.', '[red]На этой карте волны отключены.'));
 		return;
 	}
 
 	if (skipTask) {
 		cancelSkip();
-		notify('[lightgray]Wave skip cancelled.');
+		notify(L10n('[lightgray]Wave skip cancelled.', '[lightgray]Пропуск волн отменён.'));
 		return;
 	}
 

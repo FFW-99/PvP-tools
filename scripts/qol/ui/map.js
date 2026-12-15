@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
 const uiUtils = require('pvp-tools/qol/ui/utils');
@@ -435,7 +436,7 @@ Events.on(WorldLoadEvent, () => {
 });
 
 function openSettingsDialog() {
-	let dialog = new BaseDialog('Minimap HUD Config');
+	let dialog = new BaseDialog(L10n('Minimap HUD Config', 'Настройки мини-карты'));
 	dialog.addCloseButton();
 
 	let root = new Table();
@@ -451,27 +452,27 @@ function openSettingsDialog() {
 	}
 
 	// 1. Display Card
-	let c1 = createCard('Minimap Display', '84c8ff');
+	let c1 = createCard(L10n('Minimap Display', 'Отображение мини-карты'), '84c8ff');
 
-	c1.check('Enable Minimap', mapEnabled, (b) => {
+	c1.check(L10n('Enable Minimap', 'Включить мини-карту'), mapEnabled, (b) => {
 		mapEnabled = b;
 		Core.settings.put('map-enabled', new java.lang.Boolean(b));
 		if (mapTable) mapTable.visible = b;
 	}).pad(3).left().row();
 
-	c1.check('Unit Outlines', unitOutline, (b) => {
+	c1.check(L10n('Unit Outlines', 'Обводка юнитов'), unitOutline, (b) => {
 		unitOutline = b;
 		Core.settings.put('cmap-unit-outline', new java.lang.Boolean(b));
 	}).pad(3).left().row();
 
-	c1.check('Sort Units by HP (disable on low-end devices)', sortByHp, (b) => {
+	c1.check(L10n('Sort Units by HP (disable on low-end devices)', 'Сортировать юнитов по прочности (отключите на слабых устройствах)'), sortByHp, (b) => {
 		sortByHp = b;
 		Core.settings.put('cmap-sort-hp', new java.lang.Boolean(b));
 	}).pad(3).left().row();
 
 
   let modeBtn;
-  let getModeLabel = () => 'Player Display: [accent]' + (playerMode === 0 ? 'Icon' : 'Name') + '[]';
+  let getModeLabel = () => L10n('Player Display: [accent]', 'Игроки на карте: [accent]') + (playerMode === 0 ? L10n('Icon', 'Значок') : L10n('Name', 'Ник')) + '[]';
 
   modeBtn = c1.button(getModeLabel(), Styles.grayt, () => {
     playerMode = playerMode === 0 ? 1 : 0;
@@ -483,13 +484,13 @@ function openSettingsDialog() {
 	root.row();
 
 	// 2. Size & Dimensions Card
-	let c2 = createCard('Size & Dimensions', 'ffd37f');
+	let c2 = createCard(L10n('Size & Dimensions', 'Размеры'), 'ffd37f');
 
-	let sizeLabel = c2.add('[lightgray]Map Size: [accent]' + mapSize + 'px[]').growX().left().pad(2).get();
+	let sizeLabel = c2.add(L10n('[lightgray]Map Size: [accent]', '[lightgray]Размер карты: [accent]') + mapSize + L10n('px[]', 'пкс[]')).growX().left().pad(2).get();
 	c2.row();
 	c2.slider(50, 1000, 10, mapSize, (s) => {
 		mapSize = Math.round(s);
-		sizeLabel.setText('[lightgray]Map Size: [accent]' + mapSize + 'px[]');
+		sizeLabel.setText(L10n('[lightgray]Map Size: [accent]', '[lightgray]Размер карты: [accent]') + mapSize + L10n('px[]', 'пкс[]'));
 		Core.settings.put('map-size', new java.lang.Integer(mapSize));
 		if (mapTable && mapElem) {
 			mapTable.clearChildren();
@@ -499,11 +500,11 @@ function openSettingsDialog() {
 		}
 	}).growX().padBottom(6).row();
 
-	let unitLabel = c2.add('[lightgray]Unit Size: [accent]' + Math.floor(unitSize) + 'px[]').growX().left().pad(2).get();
+	let unitLabel = c2.add(L10n('[lightgray]Unit Size: [accent]', '[lightgray]Размер юнитов: [accent]') + Math.floor(unitSize) + L10n('px[]', 'пкс[]')).growX().left().pad(2).get();
 	c2.row();
 	c2.slider(10, 60, 1, unitSize, (s) => {
 		unitSize = Math.round(s);
-		unitLabel.setText('[lightgray]Unit Size: [accent]' + Math.floor(unitSize) + 'px[]');
+		unitLabel.setText(L10n('[lightgray]Unit Size: [accent]', '[lightgray]Размер юнитов: [accent]') + Math.floor(unitSize) + L10n('px[]', 'пкс[]'));
 		Core.settings.put('cmap-unit-size', new java.lang.Float(unitSize));
 	}).growX().padBottom(6).row();
 
@@ -514,7 +515,7 @@ function openSettingsDialog() {
 	actCard.margin(8);
 	let actRow = actCard.table().center().get();
 
-	actRow.button('[accent]Reset Position[]', Styles.grayt, () => {
+	actRow.button(L10n('[accent]Reset Position[]', '[accent]Сбросить позицию[]'), Styles.grayt, () => {
 		Core.settings.remove('map-x');
 		Core.settings.remove('map-y');
 		Core.settings.remove('map-anchorX');
@@ -534,7 +535,7 @@ function openSettingsDialog() {
 		if (typeof applyAnchoredPosition === 'function') {
 			applyAnchoredPosition();
 		}
-		notify('[lightgray]Minimap position [green]reset');
+		notify(L10n('[lightgray]Minimap position [green]reset', '[lightgray]Позиция мини-карты [green]сброшена'));
 	}).size(180, 36);
 
 	root.row();
@@ -554,7 +555,7 @@ interceptor.add('cmap', openSettingsDialog);
 // Expose this module's config dialog to the mod settings screen (gear button).
 require('pvp-tools/qol/core/settings-ui').register(
 	'ui/map',
-	'Minimap',
+	L10n('Minimap', 'Мини-карта'),
 	openSettingsDialog,
 	{ menuSafe: true }
 );

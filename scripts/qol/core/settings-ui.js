@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 // Central registry of per-module settings UIs.
 //
 // A module registers its own settings dialog from its own file, right next to
@@ -104,8 +105,8 @@ function open(module) {
 		const msg =
 			'[accent]' +
 			entry.label +
-			'[] settings can only be changed after joining a game.\n\n' +
-			'Join a map (or host one), then open this gear again.';
+			L10n('[] settings can only be changed after joining a game.\n\n', '[]: эти настройки можно менять только в игре.\n\n') +
+			L10n('Join a map (or host one), then open this gear again.', 'Зайдите на карту (или создайте сервер) и снова нажмите на шестерёнку.');
 		try {
 			if (Vars.ui && typeof Vars.ui.showInfo === 'function') {
 				Vars.ui.showInfo(msg);
@@ -127,7 +128,7 @@ function open(module) {
 		);
 		toast(
 			Icon.warning,
-			'[lightgray]Failed to open settings for [accent]' + entry.label + '[] - see the log.[]'
+			L10n('[lightgray]Failed to open settings for [accent]', '[lightgray]Не удалось открыть настройки [accent]') + entry.label + L10n('[] - see the log.[]', '[] — смотрите лог.[]')
 		);
 		return false;
 	}

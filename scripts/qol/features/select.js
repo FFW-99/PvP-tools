@@ -1,19 +1,20 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
 
 interceptor.add('select', (args) => {
 	if (args.length === 1) {
-		notify('[lightgrey]Usage: !select <units...>\nExample: !select poly mega\nSelects all units of specified types on your team and enables RTS control.');
+		notify(L10n('[lightgrey]Usage: !select <units...>\nExample: !select poly mega\nSelects all units of specified types on your team and enables RTS control.', '[lightgrey]Использование: !select <units...>\nПример: !select poly mega\nВыделяет всех юнитов указанных типов вашей команды и включает режим RTS.'));
 		return;
 	}
 
 	if (!Vars.control || !Vars.control.input) {
-		notify('[scarlet]Control input is not initialized.');
+		notify(L10n('[scarlet]Control input is not initialized.', '[scarlet]Управление не инициализировано.'));
 		return;
 	}
 
 	if (!Vars.control.input.selectedUnits) {
-		notify('[scarlet]RTS selection (selectedUnits) is not available in this client.');
+		notify(L10n('[scarlet]RTS selection (selectedUnits) is not available in this client.', '[scarlet]Выделение RTS (selectedUnits) недоступно в этом клиенте.'));
 		return;
 	}
 
@@ -39,8 +40,8 @@ interceptor.add('select', (args) => {
 		if ('commandMode' in Vars.control.input) {
 			Vars.control.input.commandMode = true;
 		}
-		notify('[lightgrey]Selected [accent]' + count + '[lightgrey] units and enabled RTS control.');
+		notify(L10n('[lightgrey]Selected [accent]', '[lightgrey]Выделено [accent]') + count + L10n('[lightgrey] units and enabled RTS control.', '[lightgrey] юнитов, режим RTS включён.'));
 	} else {
-		notify('[scarlet]No units of the specified types found on your team.');
+		notify(L10n('[scarlet]No units of the specified types found on your team.', '[scarlet]В вашей команде нет юнитов указанных типов.'));
 	}
 });

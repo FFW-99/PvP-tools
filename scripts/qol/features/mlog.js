@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
 
@@ -66,13 +67,13 @@ function injectCode(target, code) {
 		let LogicBlock = Packages.mindustry.world.blocks.logic.LogicBlock;
 		target.configure(LogicBlock.compress(code, target.links));
 		notify(
-			'[green]Injected at [lightgrey]' +
+			L10n('[green]Injected at [lightgrey]', '[green]Вставлено в [lightgrey]') +
 				target.tileX() +
 				' ' +
 				target.tileY()
 		);
 	} catch (err) {
-		notify('[scarlet]Injection error: ' + err);
+		notify(L10n('[scarlet]Injection error: ', '[scarlet]Ошибка вставки: ') + err);
 	}
 }
 
@@ -274,12 +275,12 @@ function performReplace(logicDialog, findText, replaceText) {
 
 		if (replacedCount > 0) {
 			logicDialog.canvas.load(newLines.join('\n'));
-			Vars.ui.showInfoFade('Replaced ' + replacedCount + ' occurrences!');
+			Vars.ui.showInfoFade(L10n('Replaced ', 'Заменено: ') + replacedCount + L10n(' occurrences!', ' совпадений!'));
 		} else {
-			Vars.ui.showInfoFade('No matches found.');
+			Vars.ui.showInfoFade(L10n('No matches found.', 'Совпадений не найдено.'));
 		}
 	} catch (err) {
-		notify('[scarlet]Replace Error: ' + err);
+		notify(L10n('[scarlet]Replace Error: ', '[scarlet]Ошибка замены: ') + err);
 	}
 }
 
@@ -312,9 +313,9 @@ function performInsert(logicDialog, insertAfter, sourceCode) {
 		}
 
 		logicDialog.canvas.load(lines.join('\n'));
-		Vars.ui.showInfoFade('Code inserted!');
+		Vars.ui.showInfoFade(L10n('Code inserted!', 'Код вставлен!'));
 	} catch (err) {
-		notify('[scarlet]Insert Error: ' + err);
+		notify(L10n('[scarlet]Insert Error: ', '[scarlet]Ошибка вставки кода: ') + err);
 	}
 }
 
@@ -325,14 +326,14 @@ function injectUIButtons(table, dialog, logicDialog, scrollPane) {
 	if (scrollPane) scrollPane.setScrollingDisabled(false, false);
 
 	table
-		.button('Copy with Labels', Icon.copy, style, () => {
+		.button(L10n('Copy with Labels', 'Копировать с метками'), Icon.copy, style, () => {
 			dialog.hide();
 			let converted = convertJumpsToLabels(
 				logicDialog.canvas.save(),
 				'label'
 			);
 			Core.app.setClipboardText(converted.code);
-			Vars.ui.showInfoFade('Copied to clipboard!');
+			Vars.ui.showInfoFade(L10n('Copied to clipboard!', 'Скопировано в буфер обмена!'));
 		})
 		.size(280, 60)
 		.left()
@@ -340,14 +341,14 @@ function injectUIButtons(table, dialog, logicDialog, scrollPane) {
 		.row();
 
 	table
-		.button('Save to QoL', Icon.save, style, () => {
+		.button(L10n('Save to QoL', 'Сохранить в QoL'), Icon.save, style, () => {
 			dialog.hide();
-			Vars.ui.showTextInput('Save Snippet', 'Enter name:', '', (name) => {
+			Vars.ui.showTextInput(L10n('Save Snippet', 'Сохранить фрагмент'), L10n('Enter name:', 'Введите имя:'), '', (name) => {
 				if (!name) return;
 				mlogDir
 					.child(name + '.txt')
 					.writeString(logicDialog.canvas.save());
-				Vars.ui.showInfoFade('Saved to ' + name);
+				Vars.ui.showInfoFade(L10n('Saved to ', 'Сохранено в ') + name);
 			});
 		})
 		.size(280, 60)
@@ -356,25 +357,25 @@ function injectUIButtons(table, dialog, logicDialog, scrollPane) {
 		.row();
 
 	table
-		.button('Save Range to QoL', Icon.save, style, () => {
+		.button(L10n('Save Range to QoL', 'Сохранить диапазон в QoL'), Icon.save, style, () => {
 			dialog.hide();
 			Vars.ui.showTextInput(
-				'Start Line',
-				'Start line (0-indexed):',
+				L10n('Start Line', 'Первая строка'),
+				L10n('Start line (0-indexed):', 'Первая строка (отсчёт с 0):'),
 				'',
 				(startStr) => {
 					let start = parseInt(startStr, 10);
 					if (isNaN(start)) return;
 					Vars.ui.showTextInput(
-						'End Line',
-						'End line (0-indexed):',
+						L10n('End Line', 'Последняя строка'),
+						L10n('End line (0-indexed):', 'Последняя строка (отсчёт с 0):'),
 						'',
 						(endStr) => {
 							let end = parseInt(endStr, 10);
 							if (isNaN(end)) return;
 							Vars.ui.showTextInput(
-								'Save Snippet',
-								'Enter name:',
+								L10n('Save Snippet', 'Сохранить фрагмент'),
+								L10n('Enter name:', 'Введите имя:'),
 								'',
 								(name) => {
 									if (!name) return;
@@ -388,7 +389,7 @@ function injectUIButtons(table, dialog, logicDialog, scrollPane) {
 										.child(name + '.txt')
 										.writeString(rangeCode);
 									Vars.ui.showInfoFade(
-										'Saved range to ' + name
+										L10n('Saved range to ', 'Диапазон сохранён в ') + name
 									);
 								}
 							);
@@ -403,9 +404,9 @@ function injectUIButtons(table, dialog, logicDialog, scrollPane) {
 		.row();
 
 	table
-		.button('Load from QoL', Icon.download, style, () => {
+		.button(L10n('Load from QoL', 'Загрузить из QoL'), Icon.download, style, () => {
 			dialog.hide();
-			let d = new BaseDialog('Load Snippet');
+			let d = new BaseDialog(L10n('Load Snippet', 'Загрузить фрагмент'));
 			d.addCloseButton();
 
 			let listTable = new Table();
@@ -417,7 +418,7 @@ function injectUIButtons(table, dialog, logicDialog, scrollPane) {
 							logicDialog.canvas.load(file.readString());
 							d.hide();
 						} catch (err) {
-							notify('[scarlet]Load Error: ' + err);
+							notify(L10n('[scarlet]Load Error: ', '[scarlet]Ошибка загрузки: ') + err);
 						}
 					})
 					.size(300, 50);
@@ -425,8 +426,8 @@ function injectUIButtons(table, dialog, logicDialog, scrollPane) {
 				rowTable
 					.button(Icon.trash, () => {
 						Vars.ui.showConfirm(
-							'Delete',
-							'Delete ' + file.name() + '?',
+							L10n('Delete', 'Удалить'),
+							L10n('Delete ', 'Удалить ') + file.name() + '?',
 							() => {
 								file.delete();
 								d.hide();
@@ -446,26 +447,26 @@ function injectUIButtons(table, dialog, logicDialog, scrollPane) {
 		.row();
 
 	table
-		.button('Insert Code', Icon.add, style, () => {
+		.button(L10n('Insert Code', 'Вставить код'), Icon.add, style, () => {
 			dialog.hide();
 			Vars.ui.showConfirm(
-				'Warning',
-				'Please save your current processor code before merging!\nUnexpected behaviors may occur.\nProceed?',
+				L10n('Warning', 'Внимание'),
+				L10n('Please save your current processor code before merging!\nUnexpected behaviors may occur.\nProceed?', 'Сохраните текущий код процессора перед объединением!\nВозможно непредсказуемое поведение.\nПродолжить?'),
 				() => {
 					Vars.ui.showTextInput(
-						'Insert After',
-						'Insert after line (0-indexed, -1 for start):',
+						L10n('Insert After', 'Вставить после'),
+						L10n('Insert after line (0-indexed, -1 for start):', 'Вставить после строки (отсчёт с 0, -1 — в начало):'),
 						'',
 						(lineStr) => {
 							let insertAfter = parseInt(lineStr, 10);
 							if (isNaN(insertAfter)) return;
 
-							let d = new BaseDialog('Select Source');
+							let d = new BaseDialog(L10n('Select Source', 'Выберите источник'));
 							d.addCloseButton();
 							let t = new Table();
 
 							t.button(
-								'From Clipboard',
+								L10n('From Clipboard', 'Из буфера обмена'),
 								Icon.paste,
 								Styles.flatt,
 								() => {
@@ -481,12 +482,12 @@ function injectUIButtons(table, dialog, logicDialog, scrollPane) {
 								.row();
 
 							t.button(
-								'From QoL File',
+								L10n('From QoL File', 'Из файла QoL'),
 								Icon.folder,
 								Styles.flatt,
 								() => {
 									d.hide();
-									let fd = new BaseDialog('Select File');
+									let fd = new BaseDialog(L10n('Select File', 'Выберите файл'));
 									fd.addCloseButton();
 									let ft = new Table();
 									getMlogFiles().forEach((file) => {
@@ -527,21 +528,21 @@ function injectUIButtons(table, dialog, logicDialog, scrollPane) {
 		.row();
 
 	table
-		.button('Replace Code', Icon.edit, style, () => {
+		.button(L10n('Replace Code', 'Заменить код'), Icon.edit, style, () => {
 			dialog.hide();
-			let d = new BaseDialog('Replace Code');
+			let d = new BaseDialog(L10n('Replace Code', 'Заменить код'));
 			d.addCloseButton();
 
 			let t = new Table();
-			t.add('Find exact code:').left().row();
+			t.add(L10n('Find exact code:', 'Найти точный код:')).left().row();
 			let findArea = new Packages.arc.scene.ui.TextArea('');
 			t.add(findArea).width(600).height(120).row();
 
-			t.add('Replace with:').left().padTop(10).row();
+			t.add(L10n('Replace with:', 'Заменить на:')).left().padTop(10).row();
 			let repArea = new Packages.arc.scene.ui.TextArea('');
 			t.add(repArea).width(600).height(120).row();
 
-			t.button('Replace', () => {
+			t.button(L10n('Replace', 'Заменить'), () => {
 				performReplace(
 					logicDialog,
 					findArea.getText(),
@@ -976,7 +977,7 @@ function showTrackerWindow(target) {
 		let procRules = trackerRules.filter((r) => r.proc.id === target.id);
 
 		if (procRules.length === 0) {
-			rulesTable.add('[gray]No watches yet[]').pad(8).row();
+			rulesTable.add(L10n('[gray]No watches yet[]', '[gray]Слежений пока нет[]')).pad(8).row();
 			trackerWindow.pack();
 			return;
 		}
@@ -1013,7 +1014,7 @@ function showTrackerWindow(target) {
 					if (r.action === 'count') {
 						r.counter++;
 					} else if (r.action === 'notify') {
-						notify('[lightgray]Watch [accent]' + r.varName + '[]: ' + curVal);
+						notify(L10n('[lightgray]Watch [accent]', '[lightgray]Слежение [accent]') + r.varName + '[]: ' + curVal);
 					} else if (r.action === 'camera') {
 						let tx = target.x, ty = target.y;
 						if (r.actionArg) {
@@ -1043,9 +1044,9 @@ function showTrackerWindow(target) {
 				let dispVal = '' + curVal;
 				if (isObj) {
 					if (curVal instanceof Packages.mindustry.gen.Building)
-						dispVal = 'Block(' + curVal.block.name + ')';
+						dispVal = L10n('Block(', 'Блок(') + curVal.block.name + ')';
 					else {
-						let un = curVal.type ? curVal.type.name : 'Unit';
+						let un = curVal.type ? curVal.type.name : L10n('Unit', 'Юнит');
 						dispVal = un + '[' + curVal.id + ']';
 					}
 				} else if (typeof curVal === 'number' && Math.abs(curVal % 1) > 0) {
@@ -1113,7 +1114,7 @@ function showTrackerWindow(target) {
 	let opIdx = 0, actionIdx = 0;
 
 	let varField = new Packages.arc.scene.ui.TextField('');
-	varField.setMessageText('var');
+	varField.setMessageText(L10n('var', 'перем.'));
 
 	let opBtn = new Packages.arc.scene.ui.TextButton('==', Styles.cleart);
 	opBtn.clicked(() => {
@@ -1138,7 +1139,7 @@ function showTrackerWindow(target) {
 	});
 
 	let valField = new Packages.arc.scene.ui.TextField('0');
-	valField.setMessageText('val');
+	valField.setMessageText(L10n('val', 'знач.'));
 
 	let actionBtn = new Packages.arc.scene.ui.TextButton('none', Styles.cleart);
 	let argField  = new Packages.arc.scene.ui.TextField('');
@@ -1257,7 +1258,7 @@ function showVariablesWindow(target) {
 
 	// search bar
 	let searchField = new Packages.arc.scene.ui.TextField('');
-	searchField.setMessageText('search...');
+	searchField.setMessageText(L10n('search...', 'поиск...'));
 
 	let content = new Table();
 	let scrollPane = new ScrollPane(content);
@@ -1287,7 +1288,7 @@ function showVariablesWindow(target) {
 		let shown = filter ? execVars.filter((v) => v.name.toLowerCase().indexOf(filter) !== -1) : execVars;
 
 		if (shown.length === 0) {
-			content.add('[gray]No variables[]').pad(8).row();
+			content.add(L10n('[gray]No variables[]', '[gray]Нет переменных[]')).pad(8).row();
 			return;
 		}
 
@@ -1406,7 +1407,7 @@ function showVariablesWindow(target) {
 							if (cVal instanceof Packages.mindustry.gen.Building)
 								dispVal = cVal.block.name;
 							else {
-								let un = cVal.type ? cVal.type.name : 'Unit';
+								let un = cVal.type ? cVal.type.name : L10n('Unit', 'Юнит');
 								dispVal = un + '#' + cVal.id;
 							}
 						}
@@ -1448,7 +1449,7 @@ function showVariablesWindow(target) {
 				histBtn = new Packages.arc.scene.ui.TextButton('~', Styles.cleart);
 				histBtn.clicked(() => {
 					if (history.length === 0) {
-						notify('[gray]No changes recorded yet for ' + vData.name);
+						notify(L10n('[gray]No changes recorded yet for ', '[gray]Изменений пока не записано для ') + vData.name);
 						return;
 					}
 					let popup = new Table(Styles.black5);
@@ -1459,7 +1460,7 @@ function showVariablesWindow(target) {
 					overlay.clicked(() => { popup.remove(); overlay.remove(); });
 					Core.scene.add(overlay);
 					// Title
-					popup.add('[accent]' + vData.name + ' [gray]history[]').padBottom(4).row();
+					popup.add('[accent]' + vData.name + L10n(' [gray]history[]', ' [gray]история[]')).padBottom(4).row();
 					let divH = new Table(Styles.black8);
 					popup.add(divH).growX().height(1).padBottom(4).row();
 					// Entries newest-first
@@ -1590,8 +1591,8 @@ function memGetArr(b){
 	return null;
 }
 function memFmt(v){let n=Number(v);if(!isFinite(n))return String(n);if(n!==0&&(Math.abs(n)>=1e6||Math.abs(n)<0.001))return n.toExponential(3);return parseFloat(n.toFixed(6)).toString();}
-function memCopyAll(b){let a=memGetArr(b);if(!a){notify('[scarlet]Cannot read memory');return;}let p=[];for(let i=0;i<Number(a.length);i++)p.push(String(Number(a[i])));Core.app.setClipboardText('['+p.join(',')+']');Vars.ui.showInfoFade('Copied '+Number(a.length)+' slots');}
-function memPasteAll(b,cb){let text=Core.app.getClipboardText();if(!text||!text.trim()){notify('[scarlet]Clipboard empty');return;}try{let parsed=JSON.parse(text.trim());if(!Array.isArray(parsed)){notify('[scarlet]Need JSON array');return;}let a=memGetArr(b);if(!a){notify('[scarlet]Cannot access memory');return;}let n=Math.min(parsed.length,Number(a.length));for(let i=0;i<n;i++){let v=Number(parsed[i]);a[i]=isNaN(v)?0:v;}notify('[green]Pasted '+n+' values');if(cb)cb();}catch(e){notify('[scarlet]Parse error: '+e);}}
+function memCopyAll(b){let a=memGetArr(b);if(!a){notify(L10n('[scarlet]Cannot read memory', '[scarlet]Не удалось прочитать память'));return;}let p=[];for(let i=0;i<Number(a.length);i++)p.push(String(Number(a[i])));Core.app.setClipboardText('['+p.join(',')+']');Vars.ui.showInfoFade(L10n('Copied ', 'Скопировано ячеек: ')+Number(a.length)+L10n(' slots', ''));}
+function memPasteAll(b,cb){let text=Core.app.getClipboardText();if(!text||!text.trim()){notify(L10n('[scarlet]Clipboard empty', '[scarlet]Буфер обмена пуст'));return;}try{let parsed=JSON.parse(text.trim());if(!Array.isArray(parsed)){notify(L10n('[scarlet]Need JSON array', '[scarlet]Нужен массив JSON'));return;}let a=memGetArr(b);if(!a){notify(L10n('[scarlet]Cannot access memory', '[scarlet]Нет доступа к памяти'));return;}let n=Math.min(parsed.length,Number(a.length));for(let i=0;i<n;i++){let v=Number(parsed[i]);a[i]=isNaN(v)?0:v;}notify(L10n('[green]Pasted ', '[green]Вставлено значений: ')+n+L10n(' values', ''));if(cb)cb();}catch(e){notify(L10n('[scarlet]Parse error: ', '[scarlet]Ошибка разбора: ')+e);}}
 
 function memOpenGrid(build){
 	let arr=memGetArr(build),size=arr?Number(arr.length):0;
@@ -1615,10 +1616,10 @@ function memOpenGrid(build){
 			labels.push(vl);
 			let cell=new Table(Styles.black3);cell.margin(1);cell.add(nl).center().padTop(2).row();cell.add(vl).center().padBottom(2).row();
 			cell.clicked(function(){
-				let a2=memGetArr(build);let ed=new BaseDialog('Slot '+slot);let tf=ed.cont.field(a2?memFmt(Number(a2[slot])):'0',null).width(220).get();
+				let a2=memGetArr(build);let ed=new BaseDialog(L10n('Slot ', 'Ячейка ')+slot);let tf=ed.cont.field(a2?memFmt(Number(a2[slot])):'0',null).width(220).get();
 				ed.buttons.defaults().size(130,52).pad(2);
-				ed.buttons.button('[gray]Cancel[]',function(){ed.hide();});
-				ed.buttons.button('[accent]OK[]',function(){let num=parseFloat(tf.getText().trim());if(!isNaN(num)){let a3=memGetArr(build);if(a3){try{a3[slot]=num;}catch(e){try{java.lang.reflect.Array.setDouble(a3,slot,num);}catch(e2){}}}}ed.hide();refreshLabels();});
+				ed.buttons.button(L10n('[gray]Cancel[]', '[gray]Отмена[]'),function(){ed.hide();});
+				ed.buttons.button(L10n('[accent]OK[]', '[accent]ОК[]'),function(){let num=parseFloat(tf.getText().trim());if(!isNaN(num)){let a3=memGetArr(build);if(a3){try{a3[slot]=num;}catch(e){try{java.lang.reflect.Array.setDouble(a3,slot,num);}catch(e2){}}}}ed.hide();refreshLabels();});
 				Core.app.post(function(){Core.scene.setKeyboardFocus(tf);});ed.show();
 			});
 			grid.add(cell).width(CW).height(CH).pad(1);
@@ -1687,8 +1688,8 @@ function _switchProc(id){
 	if(!_procHist[id])_procHist[id]={undo:[],redo:[]};
 	_undoStack=_procHist[id].undo;_redoStack=_procHist[id].redo;
 }
-function _undoProc(ld){if(!_undoStack.length){notify('[lightgray]Nothing to undo');return;}let cur=ld.canvas?ld.canvas.save():null;if(cur)_redoStack.push(cur);let prev=_undoStack.pop();if(ld.canvas)ld.canvas.load(prev);_lastCode=prev;notify('[lightgray]Undo ('+_undoStack.length+' left)');}
-function _redoProc(ld){if(!_redoStack.length){notify('[lightgray]Nothing to redo');return;}let cur=ld.canvas?ld.canvas.save():null;if(cur)_undoStack.push(cur);let next=_redoStack.pop();if(ld.canvas)ld.canvas.load(next);_lastCode=next;notify('[lightgray]Redo ('+_redoStack.length+' left)');}
+function _undoProc(ld){if(!_undoStack.length){notify(L10n('[lightgray]Nothing to undo', '[lightgray]Нечего отменять'));return;}let cur=ld.canvas?ld.canvas.save():null;if(cur)_redoStack.push(cur);let prev=_undoStack.pop();if(ld.canvas)ld.canvas.load(prev);_lastCode=prev;notify(L10n('[lightgray]Undo (', '[lightgray]Отмена (осталось ')+_undoStack.length+L10n(' left)', ')'));}
+function _redoProc(ld){if(!_redoStack.length){notify(L10n('[lightgray]Nothing to redo', '[lightgray]Нечего повторять'));return;}let cur=ld.canvas?ld.canvas.save():null;if(cur)_undoStack.push(cur);let next=_redoStack.pop();if(ld.canvas)ld.canvas.load(next);_lastCode=next;notify(L10n('[lightgray]Redo (', '[lightgray]Повтор (осталось ')+_redoStack.length+L10n(' left)', ')'));}
 
 
 Events.run(Trigger.update, () => {
@@ -1882,7 +1883,7 @@ Events.run(Trigger.update, () => {
 											.LogicBlock
 								) {
 									target.configure(target.config());
-									notify('[green]Processor restarted');
+									notify(L10n('[green]Processor restarted', '[green]Процессор перезапущен'));
 								}
 							});
 							table.add(btn).size(40);
@@ -1951,14 +1952,14 @@ Events.run(Trigger.update, () => {
 				try { toolsB.image(Icon.settings); } catch(e) {}
 				toolsB.name = 'qol_tools_btn';
 				toolsB.clicked(function() {
-					let d2=new BaseDialog('[accent]QoL Processor Tools[]');d2.addCloseButton();
+					let d2=new BaseDialog(L10n('[accent]QoL Processor Tools[]', '[accent]Инструменты процессора QoL[]'));d2.addCloseButton();
 					let st2=Styles.flatt,t2=d2.cont;t2.defaults().size(280,56).left().marginLeft(8).pad(2);
-					t2.button('Copy with Labels',Icon.copy,st2,function(){d2.hide();let cv=convertJumpsToLabels(ld.canvas.save(),'label');Core.app.setClipboardText(cv.code);Vars.ui.showInfoFade('Copied!');}).row();
-					t2.button('Save to QoL',Icon.save,st2,function(){d2.hide();Vars.ui.showTextInput('Save','Name:','',function(nm){if(nm){mlogDir.child(nm+'.txt').writeString(ld.canvas.save());Vars.ui.showInfoFade('Saved: '+nm);}});}).row();
-					t2.button('Save Range',Icon.save,st2,function(){d2.hide();Vars.ui.showTextInput('Start','(0-indexed):','',function(s0){let rs=parseInt(s0);if(isNaN(rs))return;Vars.ui.showTextInput('End','(0-indexed):','',function(s1){let re2=parseInt(s1);if(isNaN(re2))return;let rc=convertRangeJumpsToLabels(ld.canvas.save(),rs,re2,'lbl_');let c2=new BaseDialog('Save Range');c2.addCloseButton();c2.cont.defaults().size(260,52).pad(4);c2.cont.button('Save to file',Icon.save,st2,function(){c2.hide();Vars.ui.showTextInput('Name:','','',function(n2){if(n2){mlogDir.child(n2+'.txt').writeString(rc);Vars.ui.showInfoFade('Saved: '+n2);}});}).row();c2.cont.button('Copy clipboard',Icon.copy,st2,function(){c2.hide();Core.app.setClipboardText(rc);Vars.ui.showInfoFade('Copied!');}).row();c2.show();});});}).row();
-					t2.button('Load from QoL',Icon.download,st2,function(){d2.hide();let fd=new BaseDialog('Load');fd.addCloseButton();let lt=new Table();getMlogFiles().forEach(function(file){let r2=new Table();r2.button(file.nameWithoutExtension(),function(){try{ld.canvas.load(file.readString());fd.hide();}catch(err){notify('[scarlet]'+err);}}).size(300,50);r2.button(Icon.trash,function(){Vars.ui.showConfirm('Delete','Delete '+file.name()+'?',function(){file.delete();fd.hide();});}).size(50,50);lt.add(r2).padBottom(5).row();});fd.cont.add(new ScrollPane(lt)).width(400).height(400);fd.show();}).row();
-					t2.button('Insert Code',Icon.add,st2,function(){d2.hide();Vars.ui.showTextInput('Insert After Line','(-1=start):','',function(ls){let ia=parseInt(ls);if(isNaN(ia))return;let id2=new BaseDialog('Source');id2.addCloseButton();let it=new Table();it.button('From Clipboard',Icon.paste,st2,function(){id2.hide();performInsert(ld,ia,Core.app.getClipboardText());}).size(280,60).row();it.button('From QoL File',Icon.folder,st2,function(){id2.hide();let ifd=new BaseDialog('File');ifd.addCloseButton();let ift=new Table();getMlogFiles().forEach(function(f){ift.button(f.nameWithoutExtension(),function(){ifd.hide();performInsert(ld,ia,f.readString());}).size(300,50).row();});ifd.cont.add(new ScrollPane(ift)).width(400).height(400);ifd.show();}).size(280,60).row();id2.cont.add(it);id2.show();});}).row();
-					t2.button('Replace Code',Icon.edit,st2,function(){d2.hide();let rd=new BaseDialog('Replace');rd.addCloseButton();let rt=new Table();rt.add('Find:').left().row();let fa=new Packages.arc.scene.ui.TextArea('');rt.add(fa).width(600).height(100).row();rt.add('Replace with:').left().padTop(8).row();let ra=new Packages.arc.scene.ui.TextArea('');rt.add(ra).width(600).height(100).row();rt.button('Replace',function(){performReplace(ld,fa.getText(),ra.getText());rd.hide();}).size(200,50).row();rd.cont.add(new ScrollPane(rt)).width(640).height(400);rd.show();}).row();
+					t2.button(L10n('Copy with Labels', 'Копировать с метками'),Icon.copy,st2,function(){d2.hide();let cv=convertJumpsToLabels(ld.canvas.save(),'label');Core.app.setClipboardText(cv.code);Vars.ui.showInfoFade(L10n('Copied!', 'Скопировано!'));}).row();
+					t2.button(L10n('Save to QoL', 'Сохранить в QoL'),Icon.save,st2,function(){d2.hide();Vars.ui.showTextInput(L10n('Save', 'Сохранить'),L10n('Name:', 'Имя:'),'',function(nm){if(nm){mlogDir.child(nm+'.txt').writeString(ld.canvas.save());Vars.ui.showInfoFade(L10n('Saved: ', 'Сохранено: ')+nm);}});}).row();
+					t2.button(L10n('Save Range', 'Сохранить диапазон'),Icon.save,st2,function(){d2.hide();Vars.ui.showTextInput(L10n('Start', 'Начало'),L10n('(0-indexed):', '(отсчёт с 0):'),'',function(s0){let rs=parseInt(s0);if(isNaN(rs))return;Vars.ui.showTextInput(L10n('End', 'Конец'),L10n('(0-indexed):', '(отсчёт с 0):'),'',function(s1){let re2=parseInt(s1);if(isNaN(re2))return;let rc=convertRangeJumpsToLabels(ld.canvas.save(),rs,re2,'lbl_');let c2=new BaseDialog(L10n('Save Range', 'Сохранить диапазон'));c2.addCloseButton();c2.cont.defaults().size(260,52).pad(4);c2.cont.button(L10n('Save to file', 'Сохранить в файл'),Icon.save,st2,function(){c2.hide();Vars.ui.showTextInput(L10n('Name:', 'Имя:'),'','',function(n2){if(n2){mlogDir.child(n2+'.txt').writeString(rc);Vars.ui.showInfoFade(L10n('Saved: ', 'Сохранено: ')+n2);}});}).row();c2.cont.button(L10n('Copy clipboard', 'Копировать в буфер'),Icon.copy,st2,function(){c2.hide();Core.app.setClipboardText(rc);Vars.ui.showInfoFade(L10n('Copied!', 'Скопировано!'));}).row();c2.show();});});}).row();
+					t2.button(L10n('Load from QoL', 'Загрузить из QoL'),Icon.download,st2,function(){d2.hide();let fd=new BaseDialog(L10n('Load', 'Загрузка'));fd.addCloseButton();let lt=new Table();getMlogFiles().forEach(function(file){let r2=new Table();r2.button(file.nameWithoutExtension(),function(){try{ld.canvas.load(file.readString());fd.hide();}catch(err){notify('[scarlet]'+err);}}).size(300,50);r2.button(Icon.trash,function(){Vars.ui.showConfirm(L10n('Delete', 'Удалить'),L10n('Delete ', 'Удалить ')+file.name()+'?',function(){file.delete();fd.hide();});}).size(50,50);lt.add(r2).padBottom(5).row();});fd.cont.add(new ScrollPane(lt)).width(400).height(400);fd.show();}).row();
+					t2.button(L10n('Insert Code', 'Вставить код'),Icon.add,st2,function(){d2.hide();Vars.ui.showTextInput(L10n('Insert After Line', 'Вставить после строки'),L10n('(-1=start):', '(-1=начало):'),'',function(ls){let ia=parseInt(ls);if(isNaN(ia))return;let id2=new BaseDialog(L10n('Source', 'Источник'));id2.addCloseButton();let it=new Table();it.button(L10n('From Clipboard', 'Из буфера обмена'),Icon.paste,st2,function(){id2.hide();performInsert(ld,ia,Core.app.getClipboardText());}).size(280,60).row();it.button(L10n('From QoL File', 'Из файла QoL'),Icon.folder,st2,function(){id2.hide();let ifd=new BaseDialog(L10n('File', 'Файл'));ifd.addCloseButton();let ift=new Table();getMlogFiles().forEach(function(f){ift.button(f.nameWithoutExtension(),function(){ifd.hide();performInsert(ld,ia,f.readString());}).size(300,50).row();});ifd.cont.add(new ScrollPane(ift)).width(400).height(400);ifd.show();}).size(280,60).row();id2.cont.add(it);id2.show();});}).row();
+					t2.button(L10n('Replace Code', 'Заменить код'),Icon.edit,st2,function(){d2.hide();let rd=new BaseDialog(L10n('Replace', 'Заменить'));rd.addCloseButton();let rt=new Table();rt.add(L10n('Find:', 'Найти:')).left().row();let fa=new Packages.arc.scene.ui.TextArea('');rt.add(fa).width(600).height(100).row();rt.add(L10n('Replace with:', 'Заменить на:')).left().padTop(8).row();let ra=new Packages.arc.scene.ui.TextArea('');rt.add(ra).width(600).height(100).row();rt.button(L10n('Replace', 'Заменить'),function(){performReplace(ld,fa.getText(),ra.getText());rd.hide();}).size(200,50).row();rd.cont.add(new ScrollPane(rt)).width(640).height(400);rd.show();}).row();
 					d2.show();
 				});
 
@@ -1994,7 +1995,7 @@ Events.run(Trigger.update, () => {
 			let build = Vars.world.buildWorld(p.mouseX, p.mouseY);
 			if (build != null) {
 				if (build.team != p.team()) {
-					notify('[scarlet]Target belongs to another team');
+					notify(L10n('[scarlet]Target belongs to another team', '[scarlet]Цель принадлежит другой команде'));
 				} else {
 					let bName = build.block.name;
 					if (
@@ -2004,11 +2005,11 @@ Events.run(Trigger.update, () => {
 					) {
 						injectCode(build, pendingMlog);
 					} else {
-						notify('[scarlet]Target is not a processor');
+						notify(L10n('[scarlet]Target is not a processor', '[scarlet]Цель не является процессором'));
 					}
 				}
 			} else {
-				notify('[scarlet]Invalid target');
+				notify(L10n('[scarlet]Invalid target', '[scarlet]Неверная цель'));
 			}
 			pendingMlog = null;
 			wasShooting = false;
@@ -2218,7 +2219,7 @@ Events.run(Packages.mindustry.game.EventType.Trigger.draw, () => {
 							if (typeof obj.flag === 'number') {
 								text +=
 									(text.length > 0 ? '\n' : '') +
-									'[lightgray]flag: ' +
+									L10n('[lightgray]flag: ', '[lightgray]флаг: ') +
 									Math.floor(obj.flag * 10) / 10 +
 									'[]';
 							}
@@ -2269,11 +2270,11 @@ interceptor.add('mlog', (args) => {
 		let files = getMlogFiles();
 		if (files.length > 0) {
 			notify(
-				'[lightgrey]Available files:\n- ' +
+				L10n('[lightgrey]Available files:\n- ', '[lightgrey]Доступные файлы:\n- ') +
 					files.map((f) => f.nameWithoutExtension()).join('\n- ')
 			);
 		} else {
-			notify('[scarlet]No .txt files found in qol/mlog/ folder');
+			notify(L10n('[scarlet]No .txt files found in qol/mlog/ folder', '[scarlet]В папке qol/mlog/ нет файлов .txt'));
 		}
 		return;
 	}
@@ -2283,9 +2284,9 @@ interceptor.add('mlog', (args) => {
 		let f = mlogDir.child(targetName + '.txt');
 		if (f.exists()) {
 			f.delete();
-			notify('[green]Deleted [lightgray]' + targetName + '.txt');
+			notify(L10n('[green]Deleted [lightgray]', '[green]Удалён [lightgray]') + targetName + '.txt');
 		} else {
-			notify('[scarlet]File not found [lightgray]' + targetName + '.txt');
+			notify(L10n('[scarlet]File not found [lightgray]', '[scarlet]Файл не найден [lightgray]') + targetName + '.txt');
 		}
 		return;
 	}
@@ -2295,7 +2296,7 @@ interceptor.add('mlog', (args) => {
 
 	if (!mlogFile.exists()) {
 		notify(
-			'[scarlet]File not found [lightgray]qol/mlog/' + args[1] + '.txt'
+			L10n('[scarlet]File not found [lightgray]qol/mlog/', '[scarlet]Файл не найден [lightgray]qol/mlog/') + args[1] + '.txt'
 		);
 		return;
 	}
@@ -2305,7 +2306,7 @@ interceptor.add('mlog', (args) => {
 	if (mode === 'set') {
 		pendingMlog = code;
 		wasShooting = false;
-		notify('[lightgrey]Start and stop shooting at the target processor');
+		notify(L10n('[lightgrey]Start and stop shooting at the target processor', '[lightgrey]Начните и прекратите стрельбу по нужному процессору'));
 	} else {
 		let target = null;
 		Groups.build.each(
@@ -2328,7 +2329,7 @@ interceptor.add('mlog', (args) => {
 		if (target != null) {
 			injectCode(target, code);
 		} else {
-			notify('[scarlet]No empty processors found on your team');
+			notify(L10n('[scarlet]No empty processors found on your team', '[scarlet]У вашей команды нет пустых процессоров'));
 		}
 	}
 });

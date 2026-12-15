@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const interceptor = require('pvp-tools/qol/core/interceptor');
 const uiUtils = require('pvp-tools/qol/ui/utils');
 const SETTINGS_KEY = 'qol-quickchat';
@@ -18,7 +19,7 @@ function loadData() {
 	}
 	if (data.length === 0 || data[0].isDefault !== true) {
 		data.unshift({
-			name: '[accent]Auto-Execute',
+			name: L10n('[accent]Auto-Execute', '[accent]Автозапуск'),
 			text: '',
 			isDefault: true,
 			enabled: false,
@@ -98,7 +99,7 @@ Events.on(EventType.WorldLoadEvent, (e) => {
 				saveData(data);
 				Timer.schedule(() => {
 					Vars.ui.showInfo(
-						'[scarlet]Auto-Execute commands were disabled because the game crashed or closed unexpectedly during their last execution.'
+						L10n('[scarlet]Auto-Execute commands were disabled because the game crashed or closed unexpectedly during their last execution.', '[scarlet]Команды автозапуска отключены: при их прошлом выполнении игра вылетела или неожиданно закрылась.')
 					);
 				}, 2);
 			}
@@ -172,7 +173,7 @@ function buildHUD() {
 }
 
 function buildUI() {
-	dialog = new BaseDialog('Quick Chat');
+	dialog = new BaseDialog(L10n('Quick Chat', 'Быстрый чат'));
 	dialog.addCloseButton();
 	showMainMenu();
 }
@@ -185,7 +186,7 @@ function showMainMenu() {
 	table.top().left();
 
 	if (data.length === 0) {
-		table.add('[lightgray]No messages found. Create one!').pad(10).row();
+		table.add(L10n('[lightgray]No messages found. Create one!', '[lightgray]Сообщений нет. Создайте первое!')).pad(10).row();
 	} else {
 		data.forEach((cmd, index) => {
 			let rowTable = new Table();
@@ -237,10 +238,10 @@ function showMainMenu() {
 				rowTable
 					.button(Icon.trash, Styles.cleari, () => {
 						Vars.ui.showConfirm(
-							'Delete Message',
-							"Are you sure you want to delete '" +
+							L10n('Delete Message', 'Удалить сообщение'),
+							L10n("Are you sure you want to delete '", 'Удалить «') +
 								cmd.name +
-								"'?",
+								L10n("'?", '»?'),
 							() => {
 								let currentData = loadData();
 								currentData.splice(index, 1);
@@ -259,7 +260,7 @@ function showMainMenu() {
 	dialog.cont.add(new ScrollPane(table)).width(420).height(400).row();
 
 	dialog.cont
-		.button('Add Message', Icon.add, () => {
+		.button(L10n('Add Message', 'Добавить сообщение'), Icon.add, () => {
 			showEditDialog(-1, {
 				name: '',
 				text: '',
@@ -272,13 +273,13 @@ function showMainMenu() {
 }
 
 function showEditDialog(index, cmdData) {
-	let d = new BaseDialog(index === -1 ? 'Add Message' : 'Edit Message');
+	let d = new BaseDialog(index === -1 ? L10n('Add Message', 'Добавить сообщение') : L10n('Edit Message', 'Изменить сообщение'));
 	let name = cmdData.name;
 	let text = cmdData.text || '';
 
 	let t = new Table();
 
-	t.add('Name: ').padRight(5).right();
+	t.add(L10n('Name: ', 'Название: ')).padRight(5).right();
 	if (cmdData.isDefault) {
 		t.add(name).left().padLeft(5);
 		t.row();
@@ -301,7 +302,7 @@ function showEditDialog(index, cmdData) {
 		t.row();
 	}
 
-	t.add('Text: ').padRight(5).right().padTop(5);
+	t.add(L10n('Text: ', 'Текст: ')).padRight(5).right().padTop(5);
 	t.area(text, (txt) => (text = txt))
 		.size(350, 200)
 		.padTop(5)
@@ -314,7 +315,7 @@ function showEditDialog(index, cmdData) {
 	d.buttons
 		.button('@ok', Icon.ok, () => {
 			if (!name) {
-				Vars.ui.showInfo('Name cannot be empty.');
+				Vars.ui.showInfo(L10n('Name cannot be empty.', 'Название не может быть пустым.'));
 				return;
 			}
 			let data = loadData();
@@ -341,7 +342,7 @@ function showEditDialog(index, cmdData) {
 }
 
 function showIconPicker(callback) {
-	let d = new BaseDialog('Pick Icon');
+	let d = new BaseDialog(L10n('Pick Icon', 'Выбор значка'));
 	d.addCloseButton();
 
 	let iconPane = new Table();
@@ -375,7 +376,7 @@ interceptor.add('quickchat', () => {
 // Expose this module's config dialog to the mod settings screen (gear button).
 require('pvp-tools/qol/core/settings-ui').register(
 	'ui/quickchat',
-	'Quick Chat',
+	L10n('Quick Chat', 'Быстрый чат'),
 	() => {
 		if (!dialog) buildUI();
 		else showMainMenu();

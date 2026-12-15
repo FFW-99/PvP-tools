@@ -1,4 +1,5 @@
 
+const L10n = require('pvp-tools/pvp/i18n');
 const uiUtils = require('pvp-tools/qol/ui/utils');
 const logger = require('pvp-tools/qol/core/logger');
 const notify = logger.notify;
@@ -434,7 +435,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 		let currentIconType = slot.type;
 
 		let t = new Table();
-		t.add('Schematic: ').padRight(8);
+		t.add(L10n('Schematic: ', 'Схема: ')).padRight(8);
 
 		t.field(currentSchem, (s) => {
 			currentSchem = s;
@@ -783,7 +784,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 
 	const addPage = () => {
 		if (cfg.pages.length >= MAX_PAGES) {
-			notify('[scarlet]Page limit reached: ' + MAX_PAGES);
+			notify(L10n('[scarlet]Page limit reached: ', '[scarlet]Достигнут предел страниц: ') + MAX_PAGES);
 			return;
 		}
 
@@ -794,7 +795,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 		saveCfg();
 		rebuildTabs();
 		rebuildGrid();
-		notify('[lightgray]Added page ' + cfg.pages.length);
+		notify(L10n('[lightgray]Added page ', '[lightgray]Добавлена страница ') + cfg.pages.length);
 	};
 
 	// Shared confirmation box. The page tab handler and the settings card use
@@ -851,12 +852,12 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 		saveCfg();
 		rebuildTabs();
 		rebuildGrid();
-		notify('[lightgray]Page deleted (' + cfg.pages.length + ' left)');
+		notify(L10n('[lightgray]Page deleted (', '[lightgray]Страница удалена (осталось: ') + cfg.pages.length + L10n(' left)', ')'));
 	};
 
 	const removePage = (idx) => {
 		if (cfg.pages.length <= 1) {
-			notify('[scarlet]The table needs at least one page');
+			notify(L10n('[scarlet]The table needs at least one page', '[scarlet]В таблице должна остаться хотя бы одна страница'));
 			return;
 		}
 
@@ -872,14 +873,14 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 		}
 
 		confirmDialog(
-			'Delete Page',
-			'[lightgray]Page ' +
+			L10n('Delete Page', 'Удалить страницу'),
+			L10n('[lightgray]Page ', '[lightgray]Страница ') +
 				(idx + 1) +
-				' contains ' +
+				L10n(' contains ', ', схем: ') +
 				count +
-				' schematic' +
-				(count === 1 ? '' : 's') +
-				'. Delete it?[]',
+				L10n(' schematic', '') +
+				(count === 1 ? '' : L10n('s', '')) +
+				L10n('. Delete it?[]', '. Удалить?[]'),
 			() => removePageNow(idx)
 		);
 	};
@@ -888,12 +889,12 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 		let trash = loadPageTrash();
 
 		if (!trash.length) {
-			notify('[scarlet]No deleted pages to restore');
+			notify(L10n('[scarlet]No deleted pages to restore', '[scarlet]Нет удалённых страниц для восстановления'));
 			return;
 		}
 
 		if (cfg.pages.length >= MAX_PAGES) {
-			notify('[scarlet]Page limit reached: ' + MAX_PAGES);
+			notify(L10n('[scarlet]Page limit reached: ', '[scarlet]Достигнут предел страниц: ') + MAX_PAGES);
 			return;
 		}
 
@@ -912,7 +913,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 		saveCfg();
 		rebuildTabs();
 		rebuildGrid();
-		notify('[lightgray]Restored page ' + (idx + 1));
+		notify(L10n('[lightgray]Restored page ', '[lightgray]Восстановлена страница ') + (idx + 1));
 	};
 
 	const clearPage = (idx) => {
@@ -922,7 +923,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 		saveCfg();
 		rebuildGrid();
 
-		notify('[lightgray]Page ' + (idx + 1) + ' [green]CLEARED');
+		notify(L10n('[lightgray]Page ', '[lightgray]Страница ') + (idx + 1) + L10n(' [green]CLEARED', ' [green]ОЧИЩЕНА'));
 	};
 
 	// Tabs wrap after a dozen, so even a full 32-page table stays inside the
@@ -1051,7 +1052,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 									Vars.control.input.useSchematic(s);
 								} else {
 									notify(
-										'[scarlet]Schematic not found: ' +
+										L10n('[scarlet]Schematic not found: ', '[scarlet]Схема не найдена: ') +
 											slot.schem
 									);
 								}
@@ -1079,7 +1080,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 	// Settings
 	// -----------------------------------------------------------------------
 	function showTableSettingsDialog() {
-		let d = new BaseDialog('Schematic Table Config');
+		let d = new BaseDialog(L10n('Schematic Table Config', 'Настройки таблицы схем'));
 		d.addCloseButton();
 
 		// Dialog and inner widths are resolved up front: the hint labels need an
@@ -1131,15 +1132,15 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 			return card;
 		}
 
-		let c1 = createCard('General Display', '50fa7b');
+		let c1 = createCard(L10n('General Display', 'Общие'), '50fa7b');
 
-		c1.check('Show Schematic Table HUD', cfg.enabled, (b) => {
+		c1.check(L10n('Show Schematic Table HUD', 'Показывать таблицу схем'), cfg.enabled, (b) => {
 			cfg.enabled = b;
 			saveCfg();
 
 			notify(
-				'[lightgray]Table ' +
-					(b ? '[green]ON' : '[scarlet]OFF')
+				L10n('[lightgray]Table ', '[lightgray]Таблица ') +
+					(b ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ'))
 			);
 		})
 			.pad(3)
@@ -1148,14 +1149,14 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 
 		root.row();
 
-		c1.check('Show Schematic Preview on Hover', cfg.preview, (b) => {
+		c1.check(L10n('Show Schematic Preview on Hover', 'Предпросмотр схемы при наведении'), cfg.preview, (b) => {
 			cfg.preview = b;
 			saveCfg();
 			rebuildGrid();
 
 			notify(
-				'[lightgray]Slot preview ' +
-					(b ? '[green]ON' : '[scarlet]OFF')
+				L10n('[lightgray]Slot preview ', '[lightgray]Предпросмотр ячеек ') +
+					(b ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ'))
 			);
 		})
 			.pad(3)
@@ -1164,7 +1165,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 
 		let previewScaleCtrl = uiUtils.sliderField(
 			c1,
-			'[lightgray]Preview scale (%):[]',
+			L10n('[lightgray]Preview scale (%):[]', '[lightgray]Масштаб предпросмотра (%):[]'),
 			{
 				min: PREVIEW_SCALE_MIN,
 				max: PREVIEW_SCALE_MAX,
@@ -1180,9 +1181,9 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 		);
 
 		c1.add(
-			'[gray]100% = ' +
+			L10n('[gray]100% = ', '[gray]100% = квадрат ') +
 				PREVIEW_BASE_PX +
-				' px square. The preview resizes live; only the hover tooltip is affected.[]'
+				L10n(' px square. The preview resizes live; only the hover tooltip is affected.[]', ' пкс. Предпросмотр меняется сразу; влияет только на всплывающее окно при наведении.[]')
 		)
 			.fontScale(0.85)
 			.width(hintW)
@@ -1193,9 +1194,9 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 
 		root.row();
 
-		let c2 = createCard('Grid Dimensions & Slots', 'ffd37f');
+		let c2 = createCard(L10n('Grid Dimensions & Slots', 'Размер таблицы и ячейки'), 'ffd37f');
 
-		let rowsCtrl = uiUtils.sliderField(c2, '[lightgray]Rows:[]', {
+		let rowsCtrl = uiUtils.sliderField(c2, L10n('[lightgray]Rows:[]', '[lightgray]Строки:[]'), {
 			min: 1,
 			max: 10,
 			step: 1,
@@ -1209,7 +1210,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 			},
 		});
 
-		let colsCtrl = uiUtils.sliderField(c2, '[lightgray]Columns:[]', {
+		let colsCtrl = uiUtils.sliderField(c2, L10n('[lightgray]Columns:[]', '[lightgray]Столбцы:[]'), {
 			min: 1,
 			max: 10,
 			step: 1,
@@ -1223,7 +1224,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 			},
 		});
 
-		let sizeCtrl = uiUtils.sliderField(c2, '[lightgray]Button size (px):[]', {
+		let sizeCtrl = uiUtils.sliderField(c2, L10n('[lightgray]Button size (px):[]', '[lightgray]Размер кнопок (пкс):[]'), {
 			min: 16,
 			max: 96,
 			step: 4,
@@ -1240,7 +1241,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 		// Two separate labels instead of one string with an escaped newline:
 		// the two-character sequence depends on the font parser, a real break
 		// does not.
-		c2.add('[gray]Drag the slider or type an exact value.[]')
+		c2.add(L10n('[gray]Drag the slider or type an exact value.[]', '[gray]Двигайте ползунок или введите точное значение.[]'))
 			.fontScale(0.85)
 			.width(hintW)
 			.wrap()
@@ -1249,7 +1250,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 			.row();
 
 		c2.add(
-			'[gray]The table itself is dragged with [accent]RMB[] on the HUD.[]'
+			L10n('[gray]The table itself is dragged with [accent]RMB[] on the HUD.[]', '[gray]Саму таблицу можно перетаскивать на экране [accent]ПКМ[].[]')
 		)
 			.fontScale(0.85)
 			.width(hintW)
@@ -1260,7 +1261,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 
 		root.row();
 
-		let c3 = createCard('Pages', '8be9fd');
+		let c3 = createCard(L10n('Pages', 'Страницы'), '8be9fd');
 
 		let pageRow = c3.table().left().get();
 		// Three buttons share the card, so they shrink with the dialog instead
@@ -1268,15 +1269,15 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 		let pageBtnW = Math.max(70, Math.min(140, Math.floor((hintW - 20) / 3)));
 
 		pageRow
-			.button('Add Page', Icon.add, Styles.grayt, () => addPage())
+			.button(L10n('Add Page', 'Добавить'), Icon.add, Styles.grayt, () => addPage())
 			.size(pageBtnW, 34)
 			.padRight(6);
 
 		pageRow
-			.button('Clear Page', Icon.trash, Styles.grayt, () => {
+			.button(L10n('Clear Page', 'Очистить'), Icon.trash, Styles.grayt, () => {
 				confirmDialog(
-					'Clear Page',
-					'[lightgray]Remove every schematic from page ' +
+					L10n('Clear Page', 'Очистить страницу'),
+					L10n('[lightgray]Remove every schematic from page ', '[lightgray]Убрать все схемы со страницы ') +
 						(cfg.page + 1) +
 						'?[]',
 					() => clearPage(cfg.page)
@@ -1286,7 +1287,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 			.padRight(6);
 
 		pageRow
-			.button('Delete Page', Icon.cancel, Styles.grayt, () => {
+			.button(L10n('Delete Page', 'Удалить страницу'), Icon.cancel, Styles.grayt, () => {
 				// Empty pages are deleted at once; pages with schematics ask
 				// for confirmation inside removePage.
 				removePage(cfg.page);
@@ -1299,7 +1300,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 
 		restoreRow
 			.button(
-				'Restore Deleted Page',
+				L10n('Restore Deleted Page', 'Вернуть удалённую страницу'),
 				Icon.undo,
 				Styles.grayt,
 				() => restorePage()
@@ -1308,7 +1309,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 			.padTop(6);
 
 		c3.add(
-			'[gray]LMB on a numbered tab switches the page; RMB on a tab deletes that page. A page with schematics asks for confirmation; empty pages are removed at once. Deleted pages can be restored with [accent]!table restorepage[]. New pages start empty; only the first page is kept as the legacy slot list.[]'
+			L10n('[gray]LMB on a numbered tab switches the page; RMB on a tab deletes that page. A page with schematics asks for confirmation; empty pages are removed at once. Deleted pages can be restored with [accent]!table restorepage[]. New pages start empty; only the first page is kept as the legacy slot list.[]', '[gray]ЛКМ по номеру вкладки переключает страницу; ПКМ по вкладке удаляет её. Для страницы со схемами нужно подтверждение; пустые удаляются сразу. Удалённые страницы можно вернуть командой [accent]!table restorepage[]. Новые страницы пустые; в старом формате ячеек сохраняется только первая.[]')
 		)
 			.fontScale(0.85)
 			.width(hintW)
@@ -1330,7 +1331,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 		let actRow = actCard.table().center().get();
 
 		actRow.button(
-			'[accent]Reset Table & Position[]',
+			L10n('[accent]Reset Table & Position[]', '[accent]Сбросить таблицу и позицию[]'),
 			Icon.refresh,
 			Styles.grayt,
 			() => {
@@ -1382,7 +1383,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 					uiTable.setPosition(tableX, tableY);
 				}
 
-				notify('[lightgray]Table [green]RESET');
+				notify(L10n('[lightgray]Table [green]RESET', '[lightgray]Таблица [green]СБРОШЕНА'));
 			}
 		).size(220, 36);
 
@@ -1409,7 +1410,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 		if (sub === 'page' || sub === 'p' || sub === 'pages') {
 			if (args[2] === undefined || String(args[2]).trim() === '') {
 				notify(
-					'[lightgray]Page ' +
+					L10n('[lightgray]Page ', '[lightgray]Страница ') +
 						(cfg.page + 1) +
 						' / ' +
 						cfg.pages.length
@@ -1421,7 +1422,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 
 			if (!(page >= 1) || page > cfg.pages.length) {
 				notify(
-					'[scarlet]Page must be between 1 and ' +
+					L10n('[scarlet]Page must be between 1 and ', '[scarlet]Номер страницы должен быть от 1 до ') +
 						cfg.pages.length
 				);
 				return;
@@ -1430,7 +1431,7 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 			selectPage(page - 1);
 
 			notify(
-				'[lightgray]Page ' + page + ' / ' + cfg.pages.length
+				L10n('[lightgray]Page ', '[lightgray]Страница ') + page + ' / ' + cfg.pages.length
 			);
 			return;
 		}
@@ -1452,25 +1453,25 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 
 		if (sub === 'help') {
 			notify(
-				'[lightgray]!table - toggle the table\n' +
-					'[accent]!table settings[lightgray] (or [accent]!table s[lightgray]) - open the settings window\n' +
-					'[accent]!table page <n>[lightgray] - switch to page n\n' +
-					'[accent]!table addpage[lightgray] - add an empty page and switch to it\n' +
-					'[accent]!table restorepage[lightgray] - bring back the last deleted page\n\n' +
-					'[accent]Shift+LMB[] on a filled slot - drag the icon: drop on an empty slot to move it, on another icon to swap. Drop outside to cancel.\n' +
-					'[accent]RMB[] - moves the whole panel.\n' +
-					'[accent]Hover[] - shows a schematic preview (toggleable in [accent]!table ui[]).\n' +
-					'LMB / double click - place schematic / open the slot config.\n' +
-					'LMB on a page tab - switch page.\n' +
-					'RMB on a page tab - delete that page.'
+				L10n('[lightgray]!table - toggle the table\n', '[lightgray]!table - включить/выключить таблицу\n') +
+					L10n('[accent]!table settings[lightgray] (or [accent]!table s[lightgray]) - open the settings window\n', '[accent]!table settings[lightgray] (или [accent]!table s[lightgray]) - открыть настройки\n') +
+					L10n('[accent]!table page <n>[lightgray] - switch to page n\n', '[accent]!table page <n>[lightgray] - перейти на страницу n\n') +
+					L10n('[accent]!table addpage[lightgray] - add an empty page and switch to it\n', '[accent]!table addpage[lightgray] - добавить пустую страницу и перейти на неё\n') +
+					L10n('[accent]!table restorepage[lightgray] - bring back the last deleted page\n\n', '[accent]!table restorepage[lightgray] - вернуть последнюю удалённую страницу\n\n') +
+					L10n('[accent]Shift+LMB[] on a filled slot - drag the icon: drop on an empty slot to move it, on another icon to swap. Drop outside to cancel.\n', '[accent]Shift+ЛКМ[] по занятой ячейке - перетащить значок: на пустую ячейку — переместить, на другой значок — поменять местами. Отпустите вне таблицы для отмены.\n') +
+					L10n('[accent]RMB[] - moves the whole panel.\n', '[accent]ПКМ[] - перемещает всю панель.\n') +
+					L10n('[accent]Hover[] - shows a schematic preview (toggleable in [accent]!table ui[]).\n', '[accent]Наведение[] - предпросмотр схемы (отключается в [accent]!table ui[]).\n') +
+					L10n('LMB / double click - place schematic / open the slot config.\n', 'ЛКМ / двойной клик - поставить схему / настроить ячейку.\n') +
+					L10n('LMB on a page tab - switch page.\n', 'ЛКМ по вкладке - переключить страницу.\n') +
+					L10n('RMB on a page tab - delete that page.', 'ПКМ по вкладке - удалить эту страницу.')
 			);
 			return;
 		}
 
 		if (sub && !interceptor.isBooleanArg(sub)) {
 			notify(
-				'[scarlet]Unknown command option\n' +
-					'[lightgray]Use [accent]!table settings[lightgray] for the settings window.'
+				L10n('[scarlet]Unknown command option\n', '[scarlet]Неизвестный параметр команды\n') +
+					L10n('[lightgray]Use [accent]!table settings[lightgray] for the settings window.', '[lightgray]Откройте настройки: [accent]!table settings[lightgray].')
 			);
 			return;
 		}
@@ -1479,8 +1480,8 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 		saveCfg();
 
 		notify(
-			'[lightgray]Table ' +
-				(cfg.enabled ? '[green]ON' : '[scarlet]OFF')
+			L10n('[lightgray]Table ', '[lightgray]Таблица ') +
+				(cfg.enabled ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ'))
 		);
 	});
 
@@ -1548,11 +1549,11 @@ Events.on(EventType.ClientLoadEvent, (e) => {
 // Expose the module's settings window to the mod settings screen (gear button).
 require('pvp-tools/qol/core/settings-ui').register(
 	'ui/table',
-	'Schematic Table',
+	L10n('Schematic Table', 'Таблица схем'),
 	() => {
 		if (!tableSettingsOpener) {
 			notify(
-				'[scarlet]The table is not ready yet - reload the game after enabling the module.'
+				L10n('[scarlet]The table is not ready yet - reload the game after enabling the module.', '[scarlet]Таблица ещё не готова - перезапустите игру после включения модуля.')
 			);
 			return;
 		}

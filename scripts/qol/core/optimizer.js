@@ -1,18 +1,19 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const _optInterceptor = require('pvp-tools/qol/core/interceptor');
 const _optNotify = require('pvp-tools/qol/core/logger').notify;
 
 const OPT = {
-	gfxFlags:       { key: 'qol-opt-gfxflags',    def: true,  label: 'Bloom/shadows/fog/lighting off' },
-	blockFx:        { key: 'qol-opt-blockfx',      def: true,  label: 'Block effects → none' },
-	bulletFx:       { key: 'qol-opt-bulletfx',     def: true,  label: 'Bullet effects/trails → none' },
-	unitFx:         { key: 'qol-opt-unitfx',       def: true,  label: 'Unit death/weapon effects → none' },
-	liquidFx:       { key: 'qol-opt-liquidfx',     def: true,  label: 'Liquid/status effects → none' },
-	blockLight:     { key: 'qol-opt-blocklight',   def: true,  label: 'Block & bullet lights off' },
-	blockSound:     { key: 'qol-opt-blocksound',   def: true,  label: 'Block ambient/loop sounds off' },
-	vegetation:     { key: 'qol-opt-vegetation',   def: true,  label: 'Vegetation invisible (saves draw calls)' },
-	shadows:        { key: 'qol-opt-shadows',      def: true,  label: 'Block shadows off' },
-	fxLifetime:     { key: 'qol-opt-fxlifetime',   def: true,  label: 'Effect lifetime x0.3' },
-	floorAnim:      { key: 'qol-opt-flooranim',    def: true,  label: 'Floor animations frozen' },
+	gfxFlags:       { key: 'qol-opt-gfxflags',    def: true,  label: L10n('Bloom/shadows/fog/lighting off', 'Выкл. свечение/тени/туман/освещение') },
+	blockFx:        { key: 'qol-opt-blockfx',      def: true,  label: L10n('Block effects → none', 'Эффекты блоков → нет') },
+	bulletFx:       { key: 'qol-opt-bulletfx',     def: true,  label: L10n('Bullet effects/trails → none', 'Эффекты и следы пуль → нет') },
+	unitFx:         { key: 'qol-opt-unitfx',       def: true,  label: L10n('Unit death/weapon effects → none', 'Эффекты смерти и оружия юнитов → нет') },
+	liquidFx:       { key: 'qol-opt-liquidfx',     def: true,  label: L10n('Liquid/status effects → none', 'Эффекты жидкостей и статусов → нет') },
+	blockLight:     { key: 'qol-opt-blocklight',   def: true,  label: L10n('Block & bullet lights off', 'Выкл. свет блоков и пуль') },
+	blockSound:     { key: 'qol-opt-blocksound',   def: true,  label: L10n('Block ambient/loop sounds off', 'Выкл. фоновые звуки блоков') },
+	vegetation:     { key: 'qol-opt-vegetation',   def: true,  label: L10n('Vegetation invisible (saves draw calls)', 'Скрыть растительность (меньше отрисовки)') },
+	shadows:        { key: 'qol-opt-shadows',      def: true,  label: L10n('Block shadows off', 'Выкл. тени блоков') },
+	fxLifetime:     { key: 'qol-opt-fxlifetime',   def: true,  label: L10n('Effect lifetime x0.3', 'Длительность эффектов x0.3') },
+	floorAnim:      { key: 'qol-opt-flooranim',    def: true,  label: L10n('Floor animations frozen', 'Заморозить анимации пола') },
 };
 
 function optGet(id) {
@@ -175,7 +176,7 @@ Events.on(ClientLoadEvent, cons(() => {
 }));
 
 function _openOptDialog() {
-	let d = new BaseDialog('Optimizer Config');
+	let d = new BaseDialog(L10n('Optimizer Config', 'Настройка оптимизатора'));
 	d.addCloseButton();
 
 	let root = new Table();
@@ -211,7 +212,7 @@ function _openOptDialog() {
 	];
 
 	// 1. Particle & Visual Effects Card
-	let c1 = createCard('Effects & Particles', 'ff79c6');
+	let c1 = createCard(L10n('Effects & Particles', 'Эффекты и частицы'), 'ff79c6');
 	fxGroup.forEach(function(item) {
 		let cfg = OPT[item.id];
 		let lbl = cfg.label + (item.restart ? ' [gray]*[]' : '');
@@ -222,7 +223,7 @@ function _openOptDialog() {
 	root.row();
 
 	// 2. Environment & Lighting Card
-	let c2 = createCard('Environment & Atmosphere', '50fa7b');
+	let c2 = createCard(L10n('Environment & Atmosphere', 'Окружение и атмосфера'), '50fa7b');
 	envGroup.forEach(function(item) {
 		let cfg = OPT[item.id];
 		let lbl = cfg.label + (item.restart ? ' [gray]*[]' : '');
@@ -233,7 +234,7 @@ function _openOptDialog() {
 	root.row();
 
 	// 3. System Flags Card
-	let c3 = createCard('Graphics & System', '8be9fd');
+	let c3 = createCard(L10n('Graphics & System', 'Графика и система'), '8be9fd');
 	sysGroup.forEach(function(item) {
 		let cfg = OPT[item.id];
 		let lbl = cfg.label + (item.restart ? ' [gray]*[]' : '');
@@ -248,31 +249,31 @@ function _openOptDialog() {
 	actCard.margin(8);
 	let actRow = actCard.table().center().get();
 
-	actRow.button('[#73d216]Max Performance (All)[]', Styles.grayt, () => {
+	actRow.button(L10n('[#73d216]Max Performance (All)[]', '[#73d216]Макс. производительность[]'), Styles.grayt, () => {
 		let allItems = fxGroup.concat(envGroup).concat(sysGroup);
 		allItems.forEach(function(item) {
 			optSet(item.id, true);
 		});
 		d.hide();
 		_openOptDialog();
-		notify('[green]Maximum FPS mode enabled (restart game for full effect)');
+		notify(L10n('[green]Maximum FPS mode enabled (restart game for full effect)', '[green]Режим максимального FPS включён (перезапустите игру для полного эффекта)'));
 	}).size(220, 36).padRight(8);
 
-	actRow.button('[accent]Reset Defaults[]', Styles.grayt, () => {
+	actRow.button(L10n('[accent]Reset Defaults[]', '[accent]Сбросить настройки[]'), Styles.grayt, () => {
 		let allItems = fxGroup.concat(envGroup).concat(sysGroup);
 		allItems.forEach(function(item) {
 			optSet(item.id, false);
 		});
 		d.hide();
 		_openOptDialog();
-		notify('[lightgray]Optimizer settings reset to default');
+		notify(L10n('[lightgray]Optimizer settings reset to default', '[lightgray]Настройки оптимизатора сброшены'));
 	}).size(170, 36);
 
 	root.row();
 
 	// Notice Note
 	let noteTable = root.table().growX().padBottom(4).get();
-	noteTable.add('[gray]* = settings marked with asterisk require game restart to take effect[]').fontScale(0.85).left();
+	noteTable.add(L10n('[gray]* = settings marked with asterisk require game restart to take effect[]', '[gray]* = настройки со звёздочкой применяются после перезапуска игры[]')).fontScale(0.85).left();
 	root.row();
 
 	let pane = new ScrollPane(root);
@@ -359,7 +360,7 @@ Events.run(Trigger.update, () => {
 // Expose this module's config dialog to the mod settings screen (gear button).
 require('pvp-tools/qol/core/settings-ui').register(
 	'core/optimizer',
-	'Optimizer',
+	L10n('Optimizer', 'Оптимизатор'),
 	_openOptDialog,
 	{ menuSafe: true }
 );

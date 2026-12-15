@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
 
@@ -24,9 +25,9 @@ const cghostHandler = (args) => {
 	if (toRemove.size > 0) {
 		Call.deletePlans(Vars.player, toRemove.toArray());
 		notify(
-			'[lightgrey]Cleared [accent]' + toRemove.size + ' [lightgrey]ghosts'
+			L10n('[lightgrey]Cleared [accent]', '[lightgrey]Убрано [accent]') + toRemove.size + L10n(' [lightgrey]ghosts', ' [lightgrey]призраков')
 		);
-	} else notify('[lightgrey]Ghosts clear');
+	} else notify(L10n('[lightgrey]Ghosts clear', '[lightgrey]Призраков нет'));
 };
 
 interceptor.add('cghost', cghostHandler);

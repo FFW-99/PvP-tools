@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
 
@@ -86,7 +87,7 @@ function findTrace() {
 
 	if (unit && possess(unit)) {
 		trace.lastTry = Time.millis() + 250;
-		notify('[lightgrey]Possess [accent]' + unit.type.name);
+		notify(L10n('[lightgrey]Possess [accent]', '[lightgrey]Вселение в [accent]') + unit.type.name);
 	}
 }
 
@@ -120,7 +121,7 @@ const traceHandler = (args) => {
 	if (!sub || interceptor.isBooleanArg(sub)) {
 		trace.enabled = interceptor.parseToggle(trace.enabled, args[1]);
 		notify(
-			'[lightgrey]Trace ' + (trace.enabled ? '[green]ON' : '[scarlet]OFF')
+			L10n('[lightgrey]Trace ', '[lightgrey]Trace: ') + (trace.enabled ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ'))
 		);
 		return;
 	}
@@ -131,14 +132,14 @@ const traceHandler = (args) => {
 			trace.mode = 'set';
 			trace.target = args[2].toLowerCase();
 			notify(
-				'[lightgrey]Mode [green]SET [lightgrey]([accent]' +
+				L10n('[lightgrey]Mode [green]SET [lightgrey]([accent]', '[lightgrey]Режим [green]SET [lightgrey]([accent]') +
 					trace.target +
 					'[lightgrey])'
 			);
-		} else notify('[scarlet]Unit ' + args[2] + ' [scarlet]not found');
+		} else notify(L10n('[scarlet]Unit ', '[scarlet]Юнит ') + args[2] + L10n(' [scarlet]not found', ' [scarlet]не найден'));
 	} else if (sub === 'find' || sub === 'f') {
 		trace.mode = 'find';
-		notify('[lightgrey]Mode [green]FIND');
+		notify(L10n('[lightgrey]Mode [green]FIND', '[lightgrey]Режим [green]FIND'));
 	} else if (sub === 'fconfig') {
 		let newConfig = args.slice(2).join(' ');
 		if (newConfig) {
@@ -155,23 +156,23 @@ const traceHandler = (args) => {
 				Core.settings.put('qol-trace-priority', validList.join(','));
 				if (validList.length !== list.length) {
 					notify(
-						'[orange]Saved, but some invalid units were skipped.'
+						L10n('[orange]Saved, but some invalid units were skipped.', '[orange]Сохранено, но неверные юниты пропущены.')
 					);
 				}
 				notify(
-					'[lightgrey]Priority updated:\n[accent]' +
+					L10n('[lightgrey]Priority updated:\n[accent]', '[lightgrey]Приоритет обновлён:\n[accent]') +
 						trace.priority.join('[lightgrey] > [accent]')
 				);
 			} else {
 				notify(
-					'[scarlet]No valid units provided for priority configuration.'
+					L10n('[scarlet]No valid units provided for priority configuration.', '[scarlet]Не указано ни одного верного юнита для приоритета.')
 				);
 			}
 		} else {
-			let pd = new BaseDialog('Priority list');
+			let pd = new BaseDialog(L10n('Priority list', 'Список приоритетов'));
 			pd.addCloseButton();
 			pd.cont
-				.add('Enter units (e.g. zenith, antumbra, eclipse):')
+				.add(L10n('Enter units (e.g. zenith, antumbra, eclipse):', 'Введите юнитов (например: zenith, antumbra, eclipse):'))
 				.left()
 				.padBottom(10)
 				.row();
@@ -200,18 +201,18 @@ const traceHandler = (args) => {
 							);
 							if (validList.length !== list.length) {
 								notify(
-									'[orange]Saved, but some invalid units were skipped.'
+									L10n('[orange]Saved, but some invalid units were skipped.', '[orange]Сохранено, но неверные юниты пропущены.')
 								);
 							}
 							notify(
-								'[lightgrey]Priority updated:\n[accent]' +
+								L10n('[lightgrey]Priority updated:\n[accent]', '[lightgrey]Приоритет обновлён:\n[accent]') +
 									trace.priority.join(
 										'[lightgrey] > [accent]'
 									)
 							);
 						} else {
 							notify(
-								'[scarlet]No valid units provided for priority configuration.'
+								L10n('[scarlet]No valid units provided for priority configuration.', '[scarlet]Не указано ни одного верного юнита для приоритета.')
 							);
 						}
 					}
@@ -223,13 +224,13 @@ const traceHandler = (args) => {
 		}
 	} else if (sub === 'status' || sub === 'st') {
 		notify(
-			'\n[lightgrey]State ' +
-				(trace.enabled ? '[green]ON' : '[scarlet]OFF') +
-				'\n[lightgrey]Mode [accent]' +
-				(trace.mode || 'none') +
-				'\n[lightgrey]Target [accent]' +
-				(trace.target || 'none') +
-				'\n[lightgrey]Priority [accent]' +
+			L10n('\n[lightgrey]State ', '\n[lightgrey]Состояние ') +
+				(trace.enabled ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')) +
+				L10n('\n[lightgrey]Mode [accent]', '\n[lightgrey]Режим [accent]') +
+				(trace.mode || L10n('none', 'нет')) +
+				L10n('\n[lightgrey]Target [accent]', '\n[lightgrey]Цель [accent]') +
+				(trace.target || L10n('none', 'нет')) +
+				L10n('\n[lightgrey]Priority [accent]', '\n[lightgrey]Приоритет [accent]') +
 				trace.priority.join('[lightgrey] > [accent]')
 		);
 	} else {

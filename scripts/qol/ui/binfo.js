@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const uiUtils = require('pvp-tools/qol/ui/utils');
 let setup = false;
 let infoTable;
@@ -88,7 +89,7 @@ Events.run(Trigger.update, () => {
 		timer = 0;
 		lastBuild = targetBuild;
 
-		let tName = targetBuild.team ? targetBuild.team.name : 'unknown';
+		let tName = targetBuild.team ? targetBuild.team.name : L10n('unknown', 'неизвестно');
 		let text =
 			'[accent]' +
 			targetBuild.block.localizedName +
@@ -96,7 +97,7 @@ Events.run(Trigger.update, () => {
 			tName +
 			')\n';
 		text +=
-			'[#ff8888]HP: [white]' +
+			L10n('[#ff8888]HP: [white]', '[#ff8888]Прочность: [white]') +
 			formatNum(targetBuild.health) +
 			' / ' +
 			formatNum(targetBuild.maxHealth) +
@@ -131,11 +132,11 @@ Events.run(Trigger.update, () => {
 				let color =
 					bal > 0 ? '[green]' : bal < 0 ? '[scarlet]' : '[white]';
 				text +=
-					'[#ffaa55]Power: ' + color + sign + formatNum(bal) + '\n';
+					L10n('[#ffaa55]Power: ', '[#ffaa55]Энергия: ') + color + sign + formatNum(bal) + '\n';
 
 				if (targetBuild.power.graph.getTotalBatteryCapacity() > 0) {
 					text +=
-						'[#ffaa55]Bat: [white]' +
+						L10n('[#ffaa55]Bat: [white]', '[#ffaa55]Батареи: [white]') +
 						formatNum(targetBuild.power.graph.getBatteryStored()) +
 						' / ' +
 						formatNum(
@@ -144,7 +145,7 @@ Events.run(Trigger.update, () => {
 						'\n';
 				}
 			} else {
-				text += '[#ffaa55]Power: [white]0\n';
+				text += L10n('[#ffaa55]Power: [white]0\n', '[#ffaa55]Энергия: [white]0\n');
 			}
 		}
 

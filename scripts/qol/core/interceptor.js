@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const commands = {};
 const packetModifiers = [];
 
@@ -357,7 +358,7 @@ registerCommand('prefix', (args) => {
 	if (args.length <= 1) {
 		Vars.ui.hudfrag.showToast(
 			Icon.settings,
-			'[lightgray]Current command prefix(es): [accent]' +
+			L10n('[lightgray]Current command prefix(es): [accent]', '[lightgray]Текущие префиксы команд: [accent]') +
 				prefixes.join(' ') +
 				'[]'
 		);
@@ -371,7 +372,7 @@ registerCommand('prefix', (args) => {
 	}
 	Vars.ui.hudfrag.showToast(
 		Icon.ok,
-		'[lightgray]Command prefix updated to: [accent]' + newRaw + '[]'
+		L10n('[lightgray]Command prefix updated to: [accent]', '[lightgray]Префикс команд изменён на: [accent]') + newRaw + '[]'
 	);
 });
 

@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const uiUtils = require('pvp-tools/qol/ui/utils');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
@@ -32,7 +33,7 @@ try {
 if (!presets || !presets.length) {
 	presets = [
 		{
-			name: 'Default',
+			name: L10n('Default', 'По умолчанию'),
 			units: ['all'],
 			attackEnemyUnits: true,
 			attackEnemyBlocks: true,
@@ -157,7 +158,7 @@ var targetFilters = [
 ];
 
 function openSettings() {
-	let dialog = new BaseDialog('Aimbot Config & Presets');
+	let dialog = new BaseDialog(L10n('Aimbot Config & Presets', 'Настройки и пресеты аимбота'));
 	dialog.addCloseButton();
 
 	let build = function () {
@@ -176,11 +177,11 @@ function openSettings() {
 		}
 
 		// 1. Global Settings Card
-		let c1 = createCard('Global Targeting & Prediction', '50fa7b');
+		let c1 = createCard(L10n('Global Targeting & Prediction', 'Общее наведение и упреждение'), '50fa7b');
 
-		let modeNames = ['[red]Off', '[green]Unit Center', '[cyan]Each Gun'];
+		let modeNames = [L10n('[red]Off', '[red]Выкл'), L10n('[green]Unit Center', '[green]Центр юнита'), L10n('[cyan]Each Gun', '[cyan]Каждое орудие')];
 		let modeRow = c1.table().growX().pad(2).get();
-		modeRow.add('[lightgray]Prediction Style: []').left().padRight(8);
+		modeRow.add(L10n('[lightgray]Prediction Style: []', '[lightgray]Тип упреждения: []')).left().padRight(8);
 		let modeBtn = modeRow.button(modeNames[predictLineMode], Styles.grayt, function () {
 			predictLineMode = (predictLineMode + 1) % 3;
 			save();
@@ -189,7 +190,7 @@ function openSettings() {
 		c1.row();
 
 		let ignoreRow = c1.table().growX().pad(2).get();
-		ignoreRow.add('[lightgray]Ignored (CSV): []').left().padRight(8);
+		ignoreRow.add(L10n('[lightgray]Ignored (CSV): []', '[lightgray]Игнорировать (CSV): []')).left().padRight(8);
 		let ignoreField = new TextField(ignoredTargets);
 		ignoreField.changed(function () {
 			ignoredTargets = ignoreField.getText();
@@ -202,12 +203,12 @@ function openSettings() {
 		root.row();
 
 		// 2. Presets Card
-		let c2 = createCard('Unit Presets (' + presets.length + ')', 'ffd37f');
+		let c2 = createCard(L10n('Unit Presets (', 'Пресеты юнитов (') + presets.length + ')', 'ffd37f');
 
 		let addRow = c2.table().growX().padBottom(6).get();
-		addRow.button('[#73d216]Add New Preset[]', Icon.add, Styles.grayt, function () {
+		addRow.button(L10n('[#73d216]Add New Preset[]', '[#73d216]Добавить пресет[]'), Icon.add, Styles.grayt, function () {
 			presets.push({
-				name: 'New Preset',
+				name: L10n('New Preset', 'Новый пресет'),
 				units: [],
 				attackEnemyUnits: true,
 				attackEnemyBlocks: true,
@@ -231,7 +232,7 @@ function openSettings() {
 		c2.row();
 
 		if (presets.length === 0) {
-			c2.add('[lightgray]No presets created yet.[]').pad(6).left().row();
+			c2.add(L10n('[lightgray]No presets created yet.[]', '[lightgray]Пресетов пока нет.[]')).pad(6).left().row();
 		} else {
 			presets.forEach(function (p, i) {
 				let tr = c2.table().growX().pad(2).get();
@@ -264,7 +265,7 @@ function openSettings() {
 }
 
 function openPreset(pre, id, parentDialog, parentRebuild) {
-	let pd = new BaseDialog('Edit Aimbot Preset');
+	let pd = new BaseDialog(L10n('Edit Aimbot Preset', 'Пресет аимбота'));
 	pd.addCloseButton();
 
 	let root = new Table();
@@ -283,10 +284,10 @@ function openPreset(pre, id, parentDialog, parentRebuild) {
 		root.clearChildren();
 
 		// 1. Identity Card
-		let c1 = createCard('Preset Identity', '50fa7b');
+		let c1 = createCard(L10n('Preset Identity', 'О пресете'), '50fa7b');
 
 		let nameRow = c1.table().growX().pad(2).get();
-		nameRow.add('[lightgray]Preset Name: []').left().padRight(8);
+		nameRow.add(L10n('[lightgray]Preset Name: []', '[lightgray]Название пресета: []')).left().padRight(8);
 		let nameField = nameRow.field(pre.name, function (t) {
 			pre.name = t;
 			save();
@@ -294,29 +295,29 @@ function openPreset(pre, id, parentDialog, parentRebuild) {
 		c1.row();
 
 		let unitsRow = c1.table().growX().pad(2).get();
-		unitsRow.add('[lightgray]Assigned Units (CSV): []').left().padRight(8);
+		unitsRow.add(L10n('[lightgray]Assigned Units (CSV): []', '[lightgray]Юниты пресета (CSV): []')).left().padRight(8);
 		let unitsField = unitsRow.field(pre.units.join(','), function (t) {
 			pre.units = t.split(',').map(function (s) { return s.trim(); }).filter(function (s) { return s.length > 0; });
 			save();
 		}).height(36).growX().get();
 		c1.row();
-		c1.add('[gray]Leave blank for default/all units, or specify unit IDs (e.g. flare, zenith)[]').fontScale(0.85).left().padTop(2).row();
+		c1.add(L10n('[gray]Leave blank for default/all units, or specify unit IDs (e.g. flare, zenith)[]', '[gray]Оставьте пустым для всех юнитов по умолчанию или укажите ID юнитов (например, flare, zenith)[]')).fontScale(0.85).left().padTop(2).row();
 
 		root.row();
 
 		// 2. Targets Card
-		let c2 = createCard('Target Types', 'ff79c6');
-		c2.check('Attack Enemy Units', pre.attackEnemyUnits, function (b) {
+		let c2 = createCard(L10n('Target Types', 'Типы целей'), 'ff79c6');
+		c2.check(L10n('Attack Enemy Units', 'Атаковать вражеских юнитов'), pre.attackEnemyUnits, function (b) {
 			pre.attackEnemyUnits = b;
 			save();
 		}).left().pad(3).row();
 
-		c2.check('Attack Enemy Blocks / Buildings', pre.attackEnemyBlocks, function (b) {
+		c2.check(L10n('Attack Enemy Blocks / Buildings', 'Атаковать вражеские блоки / постройки'), pre.attackEnemyBlocks, function (b) {
 			pre.attackEnemyBlocks = b;
 			save();
 		}).left().pad(3).row();
 
-		c2.check('Heal Friendly Damaged Blocks', pre.healFriendlyBlocks, function (b) {
+		c2.check(L10n('Heal Friendly Damaged Blocks', 'Чинить повреждённые блоки союзников'), pre.healFriendlyBlocks, function (b) {
 			pre.healFriendlyBlocks = b;
 			save();
 		}).left().pad(3).row();
@@ -324,30 +325,30 @@ function openPreset(pre, id, parentDialog, parentRebuild) {
 		root.row();
 
 		// 3. Ballistics Card
-		let c3 = createCard('Ballistics & Firing', '8be9fd');
+		let c3 = createCard(L10n('Ballistics & Firing', 'Баллистика и стрельба'), '8be9fd');
 
-		c3.check('Predictive Aim (Lead Target)', pre.predictFire, function (b) {
+		c3.check(L10n('Predictive Aim (Lead Target)', 'Стрельба с упреждением'), pre.predictFire, function (b) {
 			pre.predictFire = b;
 			save();
 		}).left().pad(3).row();
 
 		let predTiles = pre.predictTiles || 20;
-		let predLbl = c3.add('[lightgray]Predict Distance: [accent]' + predTiles + ' tiles[]').left().pad(2).get();
+		let predLbl = c3.add(L10n('[lightgray]Predict Distance: [accent]', '[lightgray]Дальность упреждения: [accent]') + predTiles + L10n(' tiles[]', ' клеток[]')).left().pad(2).get();
 		c3.row();
 		c3.slider(5, 50, 1, predTiles, function (v) {
 			pre.predictTiles = Math.round(v);
-			predLbl.setText('[lightgray]Predict Distance: [accent]' + pre.predictTiles + ' tiles[]');
+			predLbl.setText(L10n('[lightgray]Predict Distance: [accent]', '[lightgray]Дальность упреждения: [accent]') + pre.predictTiles + L10n(' tiles[]', ' клеток[]'));
 			save();
 		}).growX().padBottom(6).row();
 
-		c3.check('Constant Fire (Hold Trigger Continuously)', pre.constantFire, function (b) {
+		c3.check(L10n('Constant Fire (Hold Trigger Continuously)', 'Непрерывный огонь (держать спуск)'), pre.constantFire, function (b) {
 			pre.constantFire = b;
 			if (b) pre.disableShootingOnReload = false;
 			save();
 			render();
 		}).left().pad(3).row();
 
-		c3.check('Disable Shooting While Reloading', pre.disableShootingOnReload !== undefined ? pre.disableShootingOnReload : false, function (b) {
+		c3.check(L10n('Disable Shooting While Reloading', 'Не стрелять во время перезарядки'), pre.disableShootingOnReload !== undefined ? pre.disableShootingOnReload : false, function (b) {
 			pre.disableShootingOnReload = b;
 			if (b) pre.constantFire = false;
 			save();
@@ -357,10 +358,10 @@ function openPreset(pre, id, parentDialog, parentRebuild) {
 		root.row();
 
 		// 4. Priorities & Filters Card
-		let c4 = createCard('Priorities & Filters', 'ffd37f');
+		let c4 = createCard(L10n('Priorities & Filters', 'Приоритеты и фильтры'), 'ffd37f');
 
 		let priRow = c4.table().growX().pad(2).get();
-		priRow.add('[lightgray]Target Priority: []').left().padRight(8);
+		priRow.add(L10n('[lightgray]Target Priority: []', '[lightgray]Приоритет цели: []')).left().padRight(8);
 		let priorityBtn = priRow.button(pre.targetPriority, Styles.grayt, function () {
 			let nextIdx = (prioritiesArr.indexOf(pre.targetPriority) + 1) % prioritiesArr.length;
 			pre.targetPriority = prioritiesArr[nextIdx];
@@ -370,7 +371,7 @@ function openPreset(pre, id, parentDialog, parentRebuild) {
 		c4.row();
 
 		let orderRow = c4.table().growX().pad(2).get();
-		orderRow.add('[lightgray]Target Order: []').left().padRight(8);
+		orderRow.add(L10n('[lightgray]Target Order: []', '[lightgray]Порядок целей: []')).left().padRight(8);
 		let orderBtn = orderRow.button(pre.priorities.join(' > '), Styles.grayt, function () {
 			let p0 = pre.priorities[0];
 			pre.priorities[0] = pre.priorities[1];
@@ -382,7 +383,7 @@ function openPreset(pre, id, parentDialog, parentRebuild) {
 		c4.row();
 
 		let filterRow = c4.table().growX().pad(2).get();
-		filterRow.add('[lightgray]Target Filter: []').left().padRight(8);
+		filterRow.add(L10n('[lightgray]Target Filter: []', '[lightgray]Фильтр целей: []')).left().padRight(8);
 		let typeFilterBtn = filterRow.button(pre.targetTypeFilter || 'Default', Styles.grayt, function () {
 			let idx = targetFilters.indexOf(pre.targetTypeFilter || 'Default');
 			let nextIdx = (idx + 1) % targetFilters.length;
@@ -398,7 +399,7 @@ function openPreset(pre, id, parentDialog, parentRebuild) {
 		let actCard = root.table(Styles.black6).growX().padBottom(2).get();
 		actCard.margin(8);
 		let actRow = actCard.table().center().get();
-		actRow.button('[#73d216]Done & Save[]', Icon.ok, Styles.grayt, function () {
+		actRow.button(L10n('[#73d216]Done & Save[]', '[#73d216]Готово и сохранить[]'), Icon.ok, Styles.grayt, function () {
 			pd.hide();
 			parentRebuild();
 		}).size(180, 38);
@@ -1545,13 +1546,13 @@ interceptor.add('aim', function (args) {
 	showUI = !showUI;
 	save();
 	rebuildUI();
-	notify('Aimbot UI ' + (showUI ? '[green]enabled' : '[red]disabled'));
+	notify(L10n('Aimbot UI ', 'Интерфейс аимбота ') + (showUI ? L10n('[green]enabled', '[green]включён') : L10n('[red]disabled', '[red]выключен')));
 });
 
 // Expose this module's config dialog to the mod settings screen (gear button).
 require('pvp-tools/qol/core/settings-ui').register(
 	'features/aimbot',
-	'Aimbot',
+	L10n('Aimbot', 'Аимбот'),
 	openSettings,
 	{ menuSafe: true }
 );

@@ -14,7 +14,6 @@ Events.on(EventType.ClientLoadEvent, () => {
             contentTable = new SettingsMenuDialog.SettingsTable();
         }
 
-        contentTable.checkPref("eui-showPowerBar", true);
         contentTable.checkPref("eui-showFactoryProgress", true);
         contentTable.checkPref("eui-showUnitBar", true);
         contentTable.checkPref("eui-ShowBlockInfo", true);

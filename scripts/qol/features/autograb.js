@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const limiter = require('pvp-tools/pvp/limiter');
 
@@ -110,29 +111,29 @@ const grabHandler = (args) => {
 		grab.effects = interceptor.parseToggle(grab.effects, args[2]);
 		Core.settings.put('qol-grab-effects', grab.effects);
 		return notify(
-			'[lightgrey]Effects ' +
-				(grab.effects ? '[green]ON' : '[scarlet]OFF')
+			L10n('[lightgrey]Effects ', '[lightgrey]Эффекты ') +
+				(grab.effects ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ'))
 		);
 	}
 
 	if (sub === 'min' && args[2]) {
 		let val = parseInt(args[2]);
-		if (isNaN(val) || val < 1) return notify('[scarlet]<min> invalid');
+		if (isNaN(val) || val < 1) return notify(L10n('[scarlet]<min> invalid', '[scarlet]Неверное значение <min>'));
 		grab.min = val;
 		Core.settings.put('qol-grab-min', new java.lang.Integer(grab.min));
-		return notify('[lightgrey]Grab <min> [accent]' + val);
+		return notify(L10n('[lightgrey]Grab <min> [accent]', '[lightgrey]Забор <min> [accent]') + val);
 	}
 
 	if (sub === 'status' || sub === 's') {
 		return notify(
-			'[lightgrey]State ' +
-				(grab.active ? '[green]ON' : '[scarlet]OFF') +
-				'\n[lightgrey]Item ' +
-				(grab.item ? '[accent]' + grab.item.name : 'none') +
-				'\n[lightgrey]Min [accent]' +
+			L10n('[lightgrey]State ', '[lightgrey]Состояние ') +
+				(grab.active ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')) +
+				L10n('\n[lightgrey]Item ', '\n[lightgrey]Предмет ') +
+				(grab.item ? '[accent]' + grab.item.name : L10n('none', 'нет')) +
+				L10n('\n[lightgrey]Min [accent]', '\n[lightgrey]Мин. [accent]') +
 				grab.min +
-				'\n[lightgrey]Effects ' +
-				(grab.effects ? '[green]ON' : '[scarlet]OFF')
+				L10n('\n[lightgrey]Effects ', '\n[lightgrey]Эффекты ') +
+				(grab.effects ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ'))
 		);
 	}
 
@@ -143,7 +144,7 @@ const grabHandler = (args) => {
 		Core.settings.put('qol-grab-item', found.name);
 		Core.settings.put('qol-grab-active', grab.active);
 		return notify(
-			'[lightgrey]Grab [green]ON [lightgrey]([accent]' +
+			L10n('[lightgrey]Grab [green]ON [lightgrey]([accent]', '[lightgrey]Забор [green]ВКЛ [lightgrey]([accent]') +
 				found.name +
 				'[lightgrey])'
 		);
@@ -152,14 +153,14 @@ const grabHandler = (args) => {
 	let toggleArg = args[1];
 	if (sub && !interceptor.isBooleanArg(sub)) {
 		return notify(
-			'[lightgray]Usage: !grab <item> or !grab <1/0?> or !grab min <val> or !grab effects <1/0?>'
+			L10n('[lightgray]Usage: !grab <item> or !grab <1/0?> or !grab min <val> or !grab effects <1/0?>', '[lightgray]Использование: !grab <item> или !grab <1/0?> или !grab min <val> или !grab effects <1/0?>')
 		);
 	}
 
 	grab.active = interceptor.parseToggle(grab.active, toggleArg);
 	Core.settings.put('qol-grab-active', grab.active);
 	return notify(
-		'[lightgrey]Grab ' + (grab.active ? '[green]ON' : '[scarlet]OFF')
+		L10n('[lightgrey]Grab ', '[lightgrey]Забор ') + (grab.active ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ'))
 	);
 };
 

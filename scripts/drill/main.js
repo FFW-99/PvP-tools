@@ -199,6 +199,9 @@ function registerSettings() {
         addDivider();
         addDesc("Плазменный бур");
         addSubGroup(function(sub) {
+            sub.checkPref("pvp-route-core", true);
+            sub.checkPref("pvp-route-bridges", true);
+            sub.sliderPref("pvp-route-range", 50, 10, 120, 5, strProc);
             sub.sliderPref("plasma-bore-max-length", 40, 8, 120, 4, strProc).title = "Макс. длина линии";
             sub.sliderPref("plasma-bore-min-rows", 1, 1, 2, 1, strProc).title = "Мин. рядов руды на бур";
         });

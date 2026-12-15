@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
 
@@ -47,12 +48,12 @@ const detectorHandler = (args) => {
 
 	if (subcmd === 'log') {
 		if (lastReplacedCoords.length === 0) {
-			notify('[lightgray]History empty');
+			notify(L10n('[lightgray]History empty', '[lightgray]История пуста'));
 		} else {
 			let coordsStr = lastReplacedCoords
 				.map((c) => c.x + ' ' + c.y)
 				.join('[accent] | [lightgrey]');
-			notify('[lightgray]Last used:\n' + coordsStr);
+			notify(L10n('[lightgray]Last used:\n', '[lightgray]Последние использованные:\n') + coordsStr);
 		}
 		return;
 	}
@@ -60,7 +61,7 @@ const detectorHandler = (args) => {
 	let jsonFile = ensureRegexJson();
 
 	if (!jsonFile.exists()) {
-		notify('[scarlet]File qol/mlog/regex.json not found');
+		notify(L10n('[scarlet]File qol/mlog/regex.json not found', '[scarlet]Файл qol/mlog/regex.json не найден'));
 		return;
 	}
 
@@ -68,13 +69,13 @@ const detectorHandler = (args) => {
 	try {
 		parsed = JSON.parse(jsonFile.readString());
 	} catch (err) {
-		notify('[scarlet]JSON parse error in regex.json');
+		notify(L10n('[scarlet]JSON parse error in regex.json', '[scarlet]Ошибка разбора JSON в regex.json'));
 		return;
 	}
 
 	let rules = parsed[subcmd];
 	if (!rules || !Array.isArray(rules)) {
-		notify("[scarlet]Regex '" + subcmd + "' not found in JSON");
+		notify("[scarlet]Regex '" + subcmd + L10n("' not found in JSON", "' не найден в JSON"));
 		return;
 	}
 
@@ -91,7 +92,7 @@ const detectorHandler = (args) => {
 	}
 
 	if (compiledRules.length === 0) {
-		notify("[scarlet]No valid rules for '" + subcmd + "'");
+		notify(L10n("[scarlet]No valid rules for '", "[scarlet]Нет подходящих правил для '") + subcmd + "'");
 		return;
 	}
 
@@ -119,12 +120,12 @@ const detectorHandler = (args) => {
 	);
 
 	if (toReplace.length === 0) {
-		notify('[lightgray]No matching processors found');
+		notify(L10n('[lightgray]No matching processors found', '[lightgray]Подходящие процессоры не найдены'));
 		return;
 	}
 
 	lastReplacedCoords = [];
-	notify('[accent]Found ' + toReplace.length + ' processors...');
+	notify(L10n('[accent]Found ', '[accent]Найдено процессоров: ') + toReplace.length + L10n(' processors...', '...'));
 
 	for (let i = 0; i < toReplace.length; i++) {
 		let item = toReplace[i];

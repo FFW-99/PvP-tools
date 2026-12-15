@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
 
@@ -216,16 +217,16 @@ var lookatHandler = function (args) {
 
 				if (c != null) {
 					Core.camera.position.set(c.x * 8, c.y * 8);
-					notify('[lightgrey]Jump [accent]' + c.x + ', ' + c.y);
+					notify(L10n('[lightgrey]Jump [accent]', '[lightgrey]Переход [accent]') + c.x + ', ' + c.y);
 				} else {
-					notify('[scarlet]Invalid index');
+					notify(L10n('[scarlet]Invalid index', '[scarlet]Неверный номер'));
 				}
 			} else {
-				notify('[scarlet]Invalid index');
+				notify(L10n('[scarlet]Invalid index', '[scarlet]Неверный номер'));
 			}
 		} else {
 			if (coordOrder.length === 0) {
-				notify('[scarlet]History empty');
+				notify(L10n('[scarlet]History empty', '[scarlet]История пуста'));
 			} else {
 				var str = '';
 				for (var i = 0; i < coordOrder.length; i++) {
@@ -234,7 +235,7 @@ var lookatHandler = function (args) {
 
 					if (c == null) continue;
 
-					var hiddenTag = c.hidden ? ' [darkgrey](hidden)[]' : '';
+					var hiddenTag = c.hidden ? L10n(' [darkgrey](hidden)[]', ' [darkgrey](скрыто)[]') : '';
 					str +=
 						'\n[lightgrey]' +
 						(i + 1) +
@@ -255,7 +256,7 @@ var lookatHandler = function (args) {
 
 		if (!isNaN(x) && !isNaN(y)) {
 			Core.camera.position.set(x * 8, y * 8);
-			notify('[lightgrey]Jump [accent]' + x + ', ' + y);
+			notify(L10n('[lightgrey]Jump [accent]', '[lightgrey]Переход [accent]') + x + ', ' + y);
 		} else {
 			notify(
 				'[lightgray]!lookat <x> <y>\n!lookat last <n?>\n\n!la <x> <y>\n!la l <n?>'

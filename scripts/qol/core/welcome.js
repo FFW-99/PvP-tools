@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const mBaseDialog = Packages.mindustry.ui.dialogs.BaseDialog;
 const mTable = Packages.arc.scene.ui.layout.Table;
 const mScrollPane = Packages.arc.scene.ui.ScrollPane;
@@ -11,20 +12,20 @@ try {
 } catch (e) {}
 
 let welcomeData = {
-	guideTitle: "Welcome",
+	guideTitle: L10n("Welcome", 'Добро пожаловать'),
 	guideText: "",
-	guideButton: "OK",
+	guideButton: L10n("OK", 'ОК'),
 	githubButton: "",
 	githubUrl: "",
-	updateTitle: "Updated",
+	updateTitle: L10n("Updated", 'Обновлено'),
 	updateText: "",
-	updateButton: "OK"
+	updateButton: L10n("OK", 'ОК')
 };
 
 try {
 	let mod = Vars.mods.getMod('pvp-tools');
 	if (mod) {
-		let file = mod.root.child('scripts').child('qol').child('welcome.json');
+		let file = mod.root.child('scripts').child('qol').child(L10n('welcome.json', 'welcome_ru.json'));
 		if (file.exists()) {
 			let parsed = JSON.parse(file.readString());
 			for (let key in parsed) {

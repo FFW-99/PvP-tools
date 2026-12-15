@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
 
@@ -33,7 +34,7 @@ function startAssistTimer() {
 			try {
 				runAssist();
 			} catch (err) {
-				notify('[scarlet]Assist Error: ' + err);
+				notify(L10n('[scarlet]Assist Error: ', '[scarlet]Ошибка помощи в стройке: ') + err);
 				if (assistTimer) assistTimer.cancel();
 				assistTimer = null;
 			}
@@ -191,7 +192,7 @@ function runAssist() {
 }
 
 function showAssistSettingsDialog() {
-	let d = new BaseDialog('Builder Assist Config');
+	let d = new BaseDialog(L10n('Builder Assist Config', 'Настройки помощи в стройке'));
 	d.addCloseButton();
 
 	let root = new Table();
@@ -210,35 +211,35 @@ function showAssistSettingsDialog() {
 		root.clearChildren();
 
 		// 1. General Assist Core Card
-		let c1 = createCard('Assist Core & Range', '50fa7b');
+		let c1 = createCard(L10n('Assist Core & Range', 'Помощь и радиус'), '50fa7b');
 
-		c1.check('Enable Builder Assist', assistState.enabled, (b) => {
+		c1.check(L10n('Enable Builder Assist', 'Включить помощь в стройке'), assistState.enabled, (b) => {
 			assistState.enabled = b;
 			Core.settings.put('qol-assist-enabled', b);
 			if (b) {
 				startAssistTimer();
-				notify('[lightgrey]Assist [green]ON');
+				notify(L10n('[lightgrey]Assist [green]ON', '[lightgrey]Помощь [green]ВКЛ'));
 			} else {
 				stopAssistTimer();
 				releaseAssistUnits();
-				notify('[lightgrey]Assist [scarlet]OFF');
+				notify(L10n('[lightgrey]Assist [scarlet]OFF', '[lightgrey]Помощь [scarlet]ВЫКЛ'));
 			}
 		}).pad(3).left().row();
 
 		let curBlocks = Math.round(assistState.range / 8);
-		let rangeLabel = c1.add('[lightgray]Assist Range: [accent]' + curBlocks + ' blocks (' + Math.round(assistState.range) + ' px)[]').left().pad(2).get();
+		let rangeLabel = c1.add(L10n('[lightgray]Assist Range: [accent]', '[lightgray]Радиус помощи: [accent]') + curBlocks + L10n(' blocks (', ' блоков (') + Math.round(assistState.range) + L10n(' px)[]', ' пкс)[]')).left().pad(2).get();
 		c1.row();
 		c1.slider(4, 120, 2, curBlocks, (v) => {
 			let val = Math.round(v);
 			assistState.range = val * 8;
-			rangeLabel.setText('[lightgray]Assist Range: [accent]' + val + ' blocks (' + (val * 8) + ' px)[]');
+			rangeLabel.setText(L10n('[lightgray]Assist Range: [accent]', '[lightgray]Радиус помощи: [accent]') + val + L10n(' blocks (', ' блоков (') + (val * 8) + L10n(' px)[]', ' пкс)[]'));
 			saveAssistSettings();
 		}).growX().padBottom(6).row();
 
 		root.row();
 
 		// 2. Drone Fleet Card
-		let c2 = createCard('Builder Drone Fleet', '8be9fd');
+		let c2 = createCard(L10n('Builder Drone Fleet', 'Дроны-строители'), '8be9fd');
 
 		for (let name in assistState.units) {
 			let uName = name;
@@ -253,7 +254,7 @@ function showAssistSettingsDialog() {
 				saveAssistSettings();
 			}).left().growX().minWidth(120);
 
-			row.add('[lightgray]max: []').padRight(4);
+			row.add(L10n('[lightgray]max: []', '[lightgray]макс: []')).padRight(4);
 
 			let maxVal = assistState.max[uName] || 0;
 			let maxLabel = row.add(String(maxVal)).color(Pal.accent).width(30).center().get();
@@ -274,12 +275,12 @@ function showAssistSettingsDialog() {
 		}
 
 		let fleetActRow = c2.table().left().padTop(6).get();
-		fleetActRow.button('Enable All', Styles.grayt, () => {
+		fleetActRow.button(L10n('Enable All', 'Включить все'), Styles.grayt, () => {
 			for (let u in assistState.units) assistState.units[u] = true;
 			saveAssistSettings();
 			render();
 		}).size(120, 32).padRight(8);
-		fleetActRow.button('Disable All', Styles.grayt, () => {
+		fleetActRow.button(L10n('Disable All', 'Выключить все'), Styles.grayt, () => {
 			for (let u in assistState.units) assistState.units[u] = false;
 			saveAssistSettings();
 			render();
@@ -288,10 +289,10 @@ function showAssistSettingsDialog() {
 		root.row();
 
 		// 3. Information Card
-		let c3 = createCard('Behavior Guidelines', 'ffd37f');
-		c3.add('[lightgray]• Only builder drones within the configured [accent]Range[] assist your construction.[]').left().padBottom(3).row();
-		c3.add('[lightgray]• Units with [accent]max: 0[] or unchecked are never recruited.[]').left().padBottom(3).row();
-		c3.add('[lightgray]• Nova units automatically assist whenever available in range.[]').left().padBottom(3).row();
+		let c3 = createCard(L10n('Behavior Guidelines', 'Правила поведения'), 'ffd37f');
+		c3.add(L10n('[lightgray]• Only builder drones within the configured [accent]Range[] assist your construction.[]', '[lightgray]• Вам помогают только дроны-строители в пределах заданного [accent]радиуса[].[]')).left().padBottom(3).row();
+		c3.add(L10n('[lightgray]• Units with [accent]max: 0[] or unchecked are never recruited.[]', '[lightgray]• Юниты с [accent]макс: 0[] или без галочки никогда не привлекаются.[]')).left().padBottom(3).row();
+		c3.add(L10n('[lightgray]• Nova units automatically assist whenever available in range.[]', '[lightgray]• Юниты Nova помогают автоматически, когда они в радиусе.[]')).left().padBottom(3).row();
 
 		root.row();
 
@@ -300,12 +301,12 @@ function showAssistSettingsDialog() {
 		actCard.margin(8);
 		let actRow = actCard.table().center().get();
 
-		actRow.button('[#73d216]Save Defaults[]', Icon.save, Styles.grayt, () => {
+		actRow.button(L10n('[#73d216]Save Defaults[]', '[#73d216]Сохранить по умолчанию[]'), Icon.save, Styles.grayt, () => {
 			saveAssistSettings();
-			notify('[green]Assist settings saved');
+			notify(L10n('[green]Assist settings saved', '[green]Настройки помощи сохранены'));
 		}).size(170, 38).padRight(10);
 
-		actRow.button('Close', Icon.cancel, Styles.grayt, () => {
+		actRow.button(L10n('Close', 'Закрыть'), Icon.cancel, Styles.grayt, () => {
 			d.hide();
 		}).size(140, 38);
 	}
@@ -327,7 +328,7 @@ const assistHandler = (args) => {
 
 	if (sub === 'save') {
 		saveAssistSettings();
-		notify('[green]Assist settings saved');
+		notify(L10n('[green]Assist settings saved', '[green]Настройки помощи сохранены'));
 		return;
 	}
 
@@ -342,10 +343,10 @@ const assistHandler = (args) => {
 		if (assistState.max.hasOwnProperty(type) && !isNaN(val) && val >= 0) {
 			assistState.max[type] = val;
 			saveAssistSettings();
-			notify('[lightgrey]Max ' + type + ' set to [accent]' + val);
+			notify(L10n('[lightgrey]Max ', '[lightgrey]Максимум для ') + type + L10n(' set to [accent]', ': [accent]') + val);
 		} else {
 			notify(
-				'[scarlet]Invalid unit type or value\n[lightgrey]!assist max <unit> <val>'
+				L10n('[scarlet]Invalid unit type or value\n[lightgrey]!assist max <unit> <val>', '[scarlet]Неверный тип юнита или значение\n[lightgrey]!assist max <unit> <val>')
 			);
 		}
 		return;
@@ -357,12 +358,12 @@ const assistHandler = (args) => {
 			assistState.range = val * 8;
 			saveAssistSettings();
 			notify(
-				'[lightgrey]Assist range set to [accent]' +
+				L10n('[lightgrey]Assist range set to [accent]', '[lightgrey]Радиус помощи: [accent]') +
 					val +
-					'[lightgrey] blocks'
+					L10n('[lightgrey] blocks', '[lightgrey] блоков')
 			);
 		} else {
-			notify('[scarlet]Invalid range\n[lightgrey]!assist range <val>');
+			notify(L10n('[scarlet]Invalid range\n[lightgrey]!assist range <val>', '[scarlet]Неверный радиус\n[lightgrey]!assist range <val>'));
 		}
 		return;
 	}
@@ -378,14 +379,14 @@ const assistHandler = (args) => {
 				') ';
 		}
 		notify(
-			'\n[lightgrey]Assist ' +
-				(assistState.enabled ? '[green]ON' : '[scarlet]OFF') +
-				'\n[lightgrey]Range [accent]' +
+			L10n('\n[lightgrey]Assist ', '\n[lightgrey]Помощь ') +
+				(assistState.enabled ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')) +
+				L10n('\n[lightgrey]Range [accent]', '\n[lightgrey]Радиус [accent]') +
 				assistState.range / 8 +
-				' blocks' +
-				'\n[lightgrey]Units ' +
+				L10n(' blocks', ' блоков') +
+				L10n('\n[lightgrey]Units ', '\n[lightgrey]Юниты ') +
 				uStr +
-				'\n[lightgrey]Tip: [accent]!assist ui[lightgrey] for the full settings window'
+				L10n('\n[lightgrey]Tip: [accent]!assist ui[lightgrey] for the full settings window', '\n[lightgrey]Подсказка: [accent]!assist ui[lightgrey] — полное окно настроек')
 		);
 		return;
 	}
@@ -397,17 +398,17 @@ const assistHandler = (args) => {
 			toggleArg
 		);
 		notify(
-			'[lightgrey]Assist for ' +
+			L10n('[lightgrey]Assist for ', '[lightgrey]Помощь для ') +
 				sub +
-				' is now ' +
-				(assistState.units[sub] ? '[green]ON' : '[scarlet]OFF')
+				L10n(' is now ', ' теперь ') +
+				(assistState.units[sub] ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ'))
 		);
 		Core.settings.put('qol-assist-units', JSON.stringify(assistState.units));
 		return;
 	}
 
 	if (sub && !interceptor.isBooleanArg(sub)) {
-		notify('[lightgray]Usage: !assist ui | !assist <1/0?> | !assist <unit> <1/0?> | !assist max <unit> <val> | !assist range <blocks>');
+		notify(L10n('[lightgray]Usage: !assist ui | !assist <1/0?> | !assist <unit> <1/0?> | !assist max <unit> <val> | !assist range <blocks>', '[lightgray]Использование: !assist ui | !assist <1/0?> | !assist <unit> <1/0?> | !assist max <unit> <val> | !assist range <blocks>'));
 		return;
 	}
 
@@ -420,11 +421,11 @@ const assistHandler = (args) => {
 
 	if (assistState.enabled) {
 		startAssistTimer();
-		notify('[lightgrey]Assist [green]ON');
+		notify(L10n('[lightgrey]Assist [green]ON', '[lightgrey]Помощь [green]ВКЛ'));
 	} else {
 		stopAssistTimer();
 		releaseAssistUnits();
-		notify('[lightgrey]Assist [scarlet]OFF');
+		notify(L10n('[lightgrey]Assist [scarlet]OFF', '[lightgrey]Помощь [scarlet]ВЫКЛ'));
 	}
 };
 
@@ -434,7 +435,7 @@ interceptor.add('as', assistHandler);
 // Expose this module's config dialog to the mod settings screen (gear button).
 require('pvp-tools/qol/core/settings-ui').register(
 	'features/assist',
-	'Assist',
+	L10n('Assist', 'Помощь в стройке'),
 	showAssistSettingsDialog,
 	{ menuSafe: true }
 );

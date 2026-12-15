@@ -68,8 +68,15 @@ Events.run(Trigger.draw, () => {
     }
 })
 
+let lastRebuild = 0;
+let lastBuilt = null;
+
+// Rebuilding the table every frame made the game stutter, 5 times a second is plenty.
 function isRebuildNeeded(build) {
-    //Useless? Should be rebuilded every frame to get last info about hovered block
+    let now = Date.now();
+    if (build === lastBuilt && now - lastRebuild < 200) return false;
+    lastBuilt = build;
+    lastRebuild = now;
     return true;
 }
 
@@ -91,7 +98,7 @@ function buildTable(build) {
     // If there's a field named "config" rhino will give it instead of always defined for Buinding
     // subclasses "config" method. See LangindPad implementation for example
     const config = typeof build.config == 'function' ? build.config() : build.config;
-    const displayPower = power && !isPlayerTeam;
+    const displayPower = false; // power is shown by QoL Control
     const displayItems = items && build.items.total() > 0 && (!isPlayerTeam || build.items.total() <= 50);
     const displayConfig = typeof config == "string" && !isPlayerTeam;
     if (![displayPower, displayItems, displayConfig].includes(true)) return;

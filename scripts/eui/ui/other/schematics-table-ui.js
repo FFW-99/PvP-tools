@@ -1,4 +1,5 @@
 const iconsUtil = require("pvp-tools/eui/utils/icons");
+const hotkeys = require("pvp-tools/pvp/hotkeys");
 
 let isBuilded = false;
 let contentTable;
@@ -128,7 +129,37 @@ function addEditSchematicTable(dialog, name) {
             Core.settings.put(name, text);
             rebuildTable();
         }).growX();
-    }).size(Core.graphics.getWidth()/2, 80);
+        table.row();
+
+        // Hotkey of the button: red when something else already uses it.
+        table.labelWrap("Клавиша быстрого выбора схемы (например G, F5, NUM_1). Пусто: без клавиши.").growX().padTop(8);
+        table.row();
+        const keyLabel = table.add("").left().get();
+        keyLabel.setColor(Color.white);
+        const conflictLabel = table.labelWrap("").growX().get();
+        const refresh = (text) => {
+            const key = hotkeys.parseKey(text);
+            const other = key ? hotkeys.conflict(name, key) : null;
+            if (text && !key) {
+                keyLabel.setText("[scarlet]?[]");
+                conflictLabel.setText("[scarlet]Нет такой клавиши[]");
+            } else if (other) {
+                keyLabel.setText("[scarlet]" + String(key.name()) + "[]");
+                conflictLabel.setText("[scarlet]Уже занята: " + other + "[]");
+            } else {
+                keyLabel.setText(key ? "[accent]" + String(key.name()) + "[]" : "");
+                conflictLabel.setText("");
+            }
+            return { key: key, other: other };
+        };
+        table.row();
+        table.field(hotkeys.getKey(name), text => {
+            const r = refresh(text);
+            if (!text) hotkeys.setKey(name, "");
+            else if (r.key && !r.other) hotkeys.setKey(name, String(r.key.name()));
+        }).width(200).left();
+        refresh(hotkeys.getKey(name));
+    }).size(Core.graphics.getWidth()/2, 260);
 }
 
 function setMarker() {

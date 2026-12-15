@@ -8,11 +8,11 @@ let times = [];
 let lastDeposit = 0;
 
 function getLimit() {
-	return Core.settings.getInt('pvp-action-limit', 20);
+	return Core.settings.getInt('pvp-action-limit2', 25);
 }
 
 function setLimit(v) {
-	Core.settings.put('pvp-action-limit', new java.lang.Integer(v));
+	Core.settings.put('pvp-action-limit2', new java.lang.Integer(v));
 }
 
 function canAct() {

@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const _logger = require('pvp-tools/qol/core/logger');
 
 global.handleCrash = function (e) {
@@ -9,7 +10,7 @@ global.handleCrash = function (e) {
 	let alreadyReported = Core.settings.getBool('qol-error-reported', false);
 	if (!alreadyReported && Vars.ui && Vars.ui.chatfrag) {
 		let msg =
-			'[red][QoL] Fatal Error![]\n[lightgray]Something went wrong in QoL Control! Please check your last_log.txt in the game directory and send it to the mod creator.[]';
+			L10n('[red][QoL] Fatal Error![]\n[lightgray]Something went wrong in QoL Control! Please check your last_log.txt in the game directory and send it to the mod creator.[]', '[red][QoL] Критическая ошибка![]\n[lightgray]Что-то пошло не так в QoL Control! Найдите last_log.txt в папке игры и отправьте его автору мода.[]');
 		Vars.ui.chatfrag.addMessage(msg);
 		Core.settings.put('qol-error-reported', true);
 		if (typeof Core.settings.forceSave === 'function') {
@@ -176,24 +177,24 @@ if (!Vars.headless) {
 				'QoL Control',
 				cons((table) => {
 					table
-						.add('[accent]QoL Control Settings[]')
+						.add(L10n('[accent]QoL Control Settings[]', '[accent]Настройки QoL Control[]'))
 						.padBottom(10)
 						.row();
 					table
 						.add(
-							'These settings only enable or disable the module import at startup.'
+							L10n('These settings only enable or disable the module import at startup.', 'Эти настройки только включают или отключают загрузку модулей при запуске.')
 						)
 						.padBottom(5)
 						.row();
 					table
 						.add(
-							'They do not affect the internal settings of the features themselves.'
+							L10n('They do not affect the internal settings of the features themselves.', 'На внутренние настройки самих функций они не влияют.')
 						)
 						.padBottom(5)
 						.row();
 					table
 						.add(
-							'[coral]The game will request a restart upon exiting settings![]'
+							L10n('[coral]The game will request a restart upon exiting settings![]', '[coral]При выходе из настроек игра попросит перезапуск![]')
 						)
 						.padBottom(20)
 						.row();
@@ -204,7 +205,7 @@ if (!Vars.headless) {
 						if (mod) {
 							let file = mod.root
 								.child('scripts')
-								.child('qol').child('module-descriptions.json');
+								.child('qol').child(L10n('module-descriptions.json', 'module-descriptions_ru.json'));
 							if (file.exists()) {
 								moduleDescriptions = JSON.parse(file.readString());
 							} else {
@@ -217,14 +218,14 @@ if (!Vars.headless) {
 
 					for (let modName in defaultSettings) {
 						(function (mName) {
-							let displayName = mName
+							let displayName = L10n(mName
 								.split('/')
 								.map(
 									(word) =>
 										word.charAt(0).toUpperCase() +
 										word.slice(1)
 								)
-								.join(': ');
+								.join(': '), ({ 'core/optimizer': 'Оптимизатор FPS', 'core/unlocker': 'Разблокировка исследований', 'core/users': 'Пользователи мода', 'core/bind': 'Горячие клавиши', 'core/colors': 'Цвета', 'core/logicfix': 'Фикс вставки кода в процессоры', 'features/hp': 'Цифры урона', 'features/trange': 'Радиусы турелей', 'features/urange': 'Радиусы юнитов', 'features/lookat': 'Камера по координатам', 'features/here': 'Отправка координат', 'features/cghost': 'Очистка призраков построек', 'features/trace': 'Захват юнита', 'features/mining': 'Добыча юнитами', 'features/playermine': 'Автодобыча игрока', 'features/select': 'Выбор юнитов', 'features/autograb': 'Автосбор предметов', 'features/ai': 'ИИ юнита', 'features/mlog': 'Вставка Mlog', 'features/detector': 'Детектор процессоров', 'features/assist': 'Помощь в стройке', 'features/autofill': 'Автозаполнение', 'features/logger': 'Логгер действий', 'features/server': 'Менеджер серверов', 'features/mute': 'Мут игроков', 'features/map': 'Статистика карты', 'features/track': 'Отслеживание игроков', 'features/plan_range': 'Радиусы планируемых построек', 'features/multitask': 'Мультизадачность', 'features/omnirot': 'Быстрый поворот юнитов', 'features/aimbot': 'Аимбот', 'features/wave': 'Пропуск волн', 'features/goto': 'Полёт к курсору', 'ui/render': 'Отрисовка', 'ui/camera': 'Кнопка блокировки камеры', 'ui/table': 'Таблица схем', 'ui/buildpause': 'Кнопка паузы стройки', 'ui/binfo': 'Информация о постройке', 'ui/core': 'Ресурсы ядра', 'ui/quickchat': 'Быстрый чат', 'ui/map': 'Мини-карта', 'ui/cbinds': 'Экранные кнопки', 'ui/units': 'HUD юнитов', 'features/plansaver': 'Сохранение плана стройки', 'features/buildover': 'Стройка поверх', 'features/pumpfix': 'Фикс водяных экстракторов' })[mName] || mName);
 
 							let key = 'qol-control-' + mName;
 							let currentState = Core.settings.getBool(
@@ -258,7 +259,7 @@ if (!Vars.headless) {
 										row.button('?', Styles.cleart, () => {
 											let raw =
 												moduleDescriptions[mName] ||
-												'No description available for ' +
+												L10n('No description available for ', 'Нет описания для ') +
 													mName;
 											let desc = String(raw).replace(/\\n/g, '\n');
 											let d = new BaseDialog(displayName);
@@ -299,7 +300,7 @@ if (!Vars.headless) {
 						.table(
 							cons((prefTable) => {
 								prefTable
-									.add('[accent]Command Prefix:[]')
+									.add(L10n('[accent]Command Prefix:[]', '[accent]Префикс команд:[]'))
 									.left()
 									.padRight(10);
 
@@ -336,15 +337,15 @@ if (!Vars.headless) {
 								prefTable
 									.button('?', Styles.cleart, () => {
 										let d = new BaseDialog(
-											'Command Prefix'
+											L10n('Command Prefix', 'Префикс команд')
 										);
 										let t = new Table();
 										t.add(
-											'Customize the command prefix for QoL Control.\n\n' +
-												'Default: [green]![]\n\n' +
-												'Common prefixes: [accent]! ? . # $ ~ - /[]\n' +
-												'You can specify multiple prefixes separated by space (e.g. [accent]! ?[]).\n\n' +
-												'Leave empty to restore default [green]![]'
+											L10n('Customize the command prefix for QoL Control.\n\n', 'Настройте префикс команд QoL Control.\n\n') +
+												L10n('Default: [green]![]\n\n', 'По умолчанию: [green]![]\n\n') +
+												L10n('Common prefixes: [accent]! ? . # $ ~ - /[]\n', 'Частые префиксы: [accent]! ? . # $ ~ - /[]\n') +
+												L10n('You can specify multiple prefixes separated by space (e.g. [accent]! ?[]).\n\n', 'Можно указать несколько префиксов через пробел (напр. [accent]! ?[]).\n\n') +
+												L10n('Leave empty to restore default [green]![]', 'Оставьте пустым, чтобы вернуть [green]![]')
 										)
 											.width(450)
 											.wrap()
@@ -365,7 +366,7 @@ if (!Vars.headless) {
 					let fooKey = 'qol-control-foo-client';
 					let fooState = Core.settings.getBool(fooKey, false);
 					table
-						.check("Turn on if you using Foo's client", (b) => {
+						.check(L10n("Turn on if you using Foo's client", 'Включите, если вы используете Foo\'s Client'), (b) => {
 							Core.settings.put(fooKey, b);
 							hasChanged = true;
 						})
@@ -391,8 +392,8 @@ if (!Vars.headless) {
 						}
 
 						Vars.ui.showConfirm(
-							'Restart Required',
-							'You have changed QoL Control settings.\nA restart is required to apply them.\n\nExit the game now?',
+							L10n('Restart Required', 'Нужен перезапуск'),
+							L10n('You have changed QoL Control settings.\nA restart is required to apply them.\n\nExit the game now?', 'Вы изменили настройки QoL Control.\nЧтобы применить их, нужен перезапуск.\n\nВыйти из игры сейчас?'),
 							run(() => {
 								Core.app.exit();
 							})

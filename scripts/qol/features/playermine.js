@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
 
@@ -69,7 +70,7 @@ const findClosestOreInMiningRange = (u, item) => {
 };
 
 function showSettingsDialog() {
-	let d = new BaseDialog('Player Mine Settings');
+	let d = new BaseDialog(L10n('Player Mine Settings', 'Настройки добычи игроком'));
 	d.addCloseButton();
 
 	let rebuild = () => {
@@ -79,8 +80,8 @@ function showSettingsDialog() {
 		t.top();
 
 		t.table(cons((row) => {
-			row.add('[lightgray]Status:[] ').left();
-			row.button(state.enabled ? '[green]ON[]' : '[scarlet]OFF[]', () => {
+			row.add(L10n('[lightgray]Status:[] ', '[lightgray]Состояние:[] ')).left();
+			row.button(state.enabled ? L10n('[green]ON[]', '[green]ВКЛ[]') : L10n('[scarlet]OFF[]', '[scarlet]ВЫКЛ[]'), () => {
 				state.enabled = !state.enabled;
 				Core.settings.put('qol-playermine-enabled', new java.lang.Boolean(state.enabled));
 				rebuild();
@@ -88,7 +89,7 @@ function showSettingsDialog() {
 		})).padBottom(15).row();
 
 		let limitsTable = new Table();
-		limitsTable.add('[lightgray]Min core count to START:[]').padRight(10);
+		limitsTable.add(L10n('[lightgray]Min core count to START:[]', '[lightgray]Мин. в ядре для СТАРТА:[]')).padRight(10);
 		limitsTable.field(String(state.minLimit), (val) => {
 			let n = parseInt(val);
 			if (!isNaN(n) && n >= 0) {
@@ -97,7 +98,7 @@ function showSettingsDialog() {
 			}
 		}).width(100).padRight(20);
 
-		limitsTable.add('[lightgray]Max core count to STOP:[]').padRight(10);
+		limitsTable.add(L10n('[lightgray]Max core count to STOP:[]', '[lightgray]Макс. в ядре для СТОПА:[]')).padRight(10);
 		limitsTable.field(String(state.maxLimit), (val) => {
 			let n = parseInt(val);
 			if (!isNaN(n) && n >= 0) {
@@ -109,7 +110,7 @@ function showSettingsDialog() {
 		t.add(limitsTable).padBottom(10).row();
 
 		let capTable = new Table();
-		capTable.add('[lightgray]Max amount to mine:[]').padRight(10);
+		capTable.add(L10n('[lightgray]Max amount to mine:[]', '[lightgray]Предел добычи:[]')).padRight(10);
 		capTable.field(String(state.cap), (val) => {
 			let n = parseInt(val);
 			if (!isNaN(n) && n >= 0) {
@@ -117,12 +118,12 @@ function showSettingsDialog() {
 				Core.settings.put('qol-playermine-cap', new java.lang.Integer(n));
 			}
 		}).width(100).padRight(10);
-		capTable.add('[lightgray](copper & lead, 0 = unlimited)[]').left();
+		capTable.add(L10n('[lightgray](copper & lead, 0 = unlimited)[]', '[lightgray](медь и свинец, 0 = без ограничений)[]')).left();
 
 		t.add(capTable).padBottom(5).row();
 
 		t.add(
-			'[lightgray]Once the core holds that much of a resource, the unit stops digging it and picks it up again on its own once the amount drops back down.[lightgray]'
+			L10n('[lightgray]Once the core holds that much of a resource, the unit stops digging it and picks it up again on its own once the amount drops back down.[lightgray]', '[lightgray]Когда в ядре накопится столько ресурса, юнит перестаёт его копать и сам возобновляет добычу, когда запас снова уменьшится.[lightgray]')
 		)
 			.width(460)
 			.wrap()
@@ -297,20 +298,20 @@ interceptor.add('mine', (args) => {
 	}
 
 	if (args[1] && !interceptor.isBooleanArg(args[1])) {
-		notify('[lightgray]Usage: !mine <1/0?> or !mine set/settings');
+		notify(L10n('[lightgray]Usage: !mine <1/0?> or !mine set/settings', '[lightgray]Использование: !mine <1/0?> или !mine set/settings'));
 		return;
 	}
 
 	state.enabled = interceptor.parseToggle(state.enabled, args[1]);
 	Core.settings.put('qol-playermine-enabled', new java.lang.Boolean(state.enabled));
 
-	notify('[lightgray]Player Auto-Mine:[] ' + (state.enabled ? '[green]ON[]' : '[scarlet]OFF[]'));
+	notify(L10n('[lightgray]Player Auto-Mine:[] ', '[lightgray]Автодобыча игроком:[] ') + (state.enabled ? L10n('[green]ON[]', '[green]ВКЛ[]') : L10n('[scarlet]OFF[]', '[scarlet]ВЫКЛ[]')));
 });
 
 // Expose this module's config dialog to the mod settings screen (gear button).
 require('pvp-tools/qol/core/settings-ui').register(
 	'features/playermine',
-	'Player Auto-Mine',
+	L10n('Player Auto-Mine', 'Автодобыча игроком'),
 	showSettingsDialog,
 	{ menuSafe: true }
 );

@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 // features/hp - floating damage numbers over everything that gets hit.
 //
 // The game fires two damage events: UnitDamageEvent for units and
@@ -258,7 +259,7 @@ Events.run(Trigger.draw, () => {
 });
 
 function showSettingsDialog() {
-	let d = new BaseDialog('Damage Numbers');
+	let d = new BaseDialog(L10n('Damage Numbers', 'Цифры урона'));
 	d.addCloseButton();
 
 	let root = new Table();
@@ -267,14 +268,14 @@ function showSettingsDialog() {
 	let rebuild = () => {
 		root.clearChildren();
 
-		root.check('[lightgray]Enabled[]', state.enabled, b => {
+		root.check(L10n('[lightgray]Enabled[]', '[lightgray]Включено[]'), state.enabled, b => {
 			state.enabled = b;
 			saveSettings();
 			rebuild();
 		}).pad(3).left().row();
 
 		let limits = new Table();
-		limits.add('[lightgray]Max numbers:[]').padRight(8);
+		limits.add(L10n('[lightgray]Max numbers:[]', '[lightgray]Макс. цифр:[]')).padRight(8);
 		limits.field(String(state.max), val => {
 			let n = parseInt(val);
 			if (!isNaN(n) && n > 0) {
@@ -282,7 +283,7 @@ function showSettingsDialog() {
 				saveSettings();
 			}
 		}).width(90).padRight(16);
-		limits.add('[lightgray]Lifetime (ms):[]').padRight(8);
+		limits.add(L10n('[lightgray]Lifetime (ms):[]', '[lightgray]Время жизни (мс):[]')).padRight(8);
 		limits.field(String(state.lifetime), val => {
 			let n = parseInt(val);
 			if (!isNaN(n) && n >= 200) {
@@ -293,7 +294,7 @@ function showSettingsDialog() {
 		root.add(limits).pad(3).left().row();
 
 		let limits2 = new Table();
-		limits2.add('[lightgray]Merge window (ms):[]').padRight(8);
+		limits2.add(L10n('[lightgray]Merge window (ms):[]', '[lightgray]Окно объединения (мс):[]')).padRight(8);
 		limits2.field(String(state.merge), val => {
 			let n = parseInt(val);
 			if (!isNaN(n) && n >= 0) {
@@ -301,7 +302,7 @@ function showSettingsDialog() {
 				saveSettings();
 			}
 		}).width(90).padRight(16);
-		limits2.add('[lightgray]Min damage:[]').padRight(8);
+		limits2.add(L10n('[lightgray]Min damage:[]', '[lightgray]Мин. урон:[]')).padRight(8);
 		limits2.field(String(state.minDamage), val => {
 			let n = parseInt(val);
 			if (!isNaN(n) && n >= 0) {
@@ -312,7 +313,7 @@ function showSettingsDialog() {
 		root.add(limits2).pad(3).left().row();
 
 		root.add(
-			'[lightgray]Hits on the same target within the merge window are added up into one number. 0 turns the merging off.[lightgray]'
+			L10n('[lightgray]Hits on the same target within the merge window are added up into one number. 0 turns the merging off.[lightgray]', '[lightgray]Попадания по одной цели в пределах окна объединения складываются в одно число. 0 отключает объединение.[lightgray]')
 		)
 			.width(440)
 			.wrap()
@@ -337,14 +338,14 @@ interceptor.add('hp', (args) => {
 	saveSettings();
 	if (!state.enabled) clear();
 	logger.notify(
-		'[lightgrey]Damage numbers ' +
-			(state.enabled ? '[green]ON' : '[scarlet]OFF')
+		L10n('[lightgrey]Damage numbers ', '[lightgrey]Цифры урона ') +
+			(state.enabled ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ'))
 	);
 });
 
 require('pvp-tools/qol/core/settings-ui').register(
 	'features/hp',
-	'Damage Numbers',
+	L10n('Damage Numbers', 'Цифры урона'),
 	showSettingsDialog,
 	{ menuSafe: true }
 );

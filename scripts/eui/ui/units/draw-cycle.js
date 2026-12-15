@@ -15,21 +15,24 @@ Events.run(Trigger.draw, () => {
 
     if (!showUnitBar && !trackLogicControl && !trackPlayerCursor) return;
 
+    const cam = require("pvp-tools/eui/utils/camera");
     Groups.unit.each((unit) => {
-        if (Core.settings.getBool("eui-showUnitBar", true)) {
+        // units outside of the screen are not worth any work
+        if (!cam.isIn(unit.x, unit.y)) return;
+        if (showUnitBar) {
             if (bars.drawUnitHealthBar(unit, force)) {
                 bars.drawUnitShieldBar(unit, true, force);
             } else {
                 bars.drawUnitShieldBar(unit, false, force);
             }
         }
-        if (Core.settings.getBool("eui-TrackPlayerCursor", false)) {
+        if (trackPlayerCursor) {
             let player = unit.player;
             if (player) {
                 playerTracker.drawCursor(player);
             }
         }
-        if (Core.settings.getBool("eui-TrackLogicControl", false)) {
+        if (trackLogicControl) {
             if (unit.controller() instanceof LogicAI) {
                 logicTracker.drawLogicLine(unit);
             }

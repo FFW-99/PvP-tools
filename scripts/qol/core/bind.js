@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const interceptor = require('pvp-tools/qol/core/interceptor');
 const SETTINGS_KEY = 'qol-binds';
 
@@ -141,7 +142,7 @@ function executeChat(text) {
 }
 
 function buildUI() {
-	dialog = new BaseDialog('Key Binds Menu');
+	dialog = new BaseDialog(L10n('Key Binds Menu', 'Меню горячих клавиш'));
 	dialog.addCloseButton();
 	showMainMenu();
 }
@@ -162,10 +163,10 @@ function showMainMenu() {
 		return card;
 	}
 
-	let c1 = createCard('Configured Keybinds (' + data.length + ')', '50fa7b');
+	let c1 = createCard(L10n('Configured Keybinds (', 'Настроенные клавиши (') + data.length + ')', '50fa7b');
 
 	if (data.length === 0) {
-		c1.add('[lightgray]No keybinds configured. Click button below to add one![]').pad(10).left().row();
+		c1.add(L10n('[lightgray]No keybinds configured. Click button below to add one![]', '[lightgray]Горячие клавиши не настроены. Нажмите кнопку ниже, чтобы добавить![]')).pad(10).left().row();
 	} else {
 		data.forEach((bindObj, index) => {
 			let key = bindObj.key;
@@ -198,8 +199,8 @@ function showMainMenu() {
 
 			rowTable.button(Icon.trash, Styles.cleari, () => {
 				Vars.ui.showConfirm(
-					'Delete Bind',
-					"Are you sure you want to delete this bind?",
+					L10n('Delete Bind', 'Удаление бинда'),
+					L10n("Are you sure you want to delete this bind?", 'Точно удалить этот бинд?'),
 					() => {
 						let currentData = loadData();
 						currentData.splice(index, 1);
@@ -220,7 +221,7 @@ function showMainMenu() {
 	actCard.margin(8);
 	let actRow = actCard.table().center().get();
 
-	actRow.button('[#73d216]Add New Bind[]', Icon.add, Styles.grayt, () => {
+	actRow.button(L10n('[#73d216]Add New Bind[]', '[#73d216]Добавить бинд[]'), Icon.add, Styles.grayt, () => {
 		showEditBindDialog(-1, null);
 	}).size(220, 40);
 
@@ -236,7 +237,7 @@ function showMainMenu() {
 }
 
 function showListeningDialog(callback) {
-	listeningDialog = new BaseDialog('Listening for Key...');
+	listeningDialog = new BaseDialog(L10n('Listening for Key...', 'Ожидание клавиши...'));
 	listeningDialog.addCloseButton();
 
 	let root = new Table();
@@ -244,11 +245,11 @@ function showListeningDialog(callback) {
 
 	let card = root.table(Styles.black6).growX().padBottom(10).get();
 	card.margin(14);
-	card.add('[#50fa7b]Press Any Key Combination[]').style(Styles.outlineLabel).fontScale(1.0).padBottom(8).row();
+	card.add(L10n('[#50fa7b]Press Any Key Combination[]', '[#50fa7b]Нажмите любую комбинацию клавиш[]')).style(Styles.outlineLabel).fontScale(1.0).padBottom(8).row();
 	card.image().color(Color.valueOf('3a3a46')).height(1.5).growX().padBottom(12).row();
-	card.add('[lightgray]Press the desired key or combination (e.g. [accent]B[], [accent]Ctrl+Z[], [accent]Alt+1[])...[]').padBottom(10).row();
+	card.add(L10n('[lightgray]Press the desired key or combination (e.g. [accent]B[], [accent]Ctrl+Z[], [accent]Alt+1[])...[]', '[lightgray]Нажмите нужную клавишу или комбинацию (напр. [accent]B[], [accent]Ctrl+Z[], [accent]Alt+1[])...[]')).padBottom(10).row();
 
-	let cancelBtn = card.button('Cancel', Icon.cancel, Styles.grayt, () => {
+	let cancelBtn = card.button(L10n('Cancel', 'Отмена'), Icon.cancel, Styles.grayt, () => {
 		listeningCallback = null;
 		listeningDialog.hide();
 	}).size(160, 42).get();
@@ -265,7 +266,7 @@ function showListeningDialog(callback) {
 
 function showEditBindDialog(index, existingBind) {
 	let isNew = index === -1;
-	let d = new BaseDialog(isNew ? 'Add Key Bind' : 'Edit Key Bind');
+	let d = new BaseDialog(isNew ? L10n('Add Key Bind', 'Новый бинд') : L10n('Edit Key Bind', 'Изменить бинд'));
 	d.addCloseButton();
 
 	let key = existingBind ? (existingBind.key || '') : '';
@@ -286,16 +287,16 @@ function showEditBindDialog(index, existingBind) {
 	}
 
 	// 1. Key Trigger Card
-	let c1 = createCard('Key Trigger', '50fa7b');
+	let c1 = createCard(L10n('Key Trigger', 'Клавиша запуска'), '50fa7b');
 	let keyRow = c1.table().growX().pad(2).get();
-	keyRow.add('[lightgray]Assigned Key: []').left().padRight(8);
+	keyRow.add(L10n('[lightgray]Assigned Key: []', '[lightgray]Назначенная клавиша: []')).left().padRight(8);
 
 	// Keep the Cell, not the button: the callback below needs .get() to reach the
 	// TextButton and update its label. Calling .get() here too left a bare
 	// TextButton in the variable and crashed with
 	// "Cannot find function get in object TextButton" once a key was recorded.
 	let keyBtnCell = keyRow
-		.button(key ? '[accent]' + key + '[]' : '[gray]Click to record key...[]', Styles.grayt, () => {
+		.button(key ? '[accent]' + key + '[]' : L10n('[gray]Click to record key...[]', '[gray]Нажмите, чтобы записать клавишу...[]'), Styles.grayt, () => {
 			showListeningDialog((res) => {
 				key = res;
 				keyBtnCell.get().setText('[accent]' + key + '[]');
@@ -305,24 +306,24 @@ function showEditBindDialog(index, existingBind) {
 		.growX();
 	c1.row();
 
-	c1.check('Enable this bind', enabled, (b) => {
+	c1.check(L10n('Enable this bind', 'Включить этот бинд'), enabled, (b) => {
 		enabled = b;
 	}).padTop(6).left().row();
 
 	root.row();
 
 	// 2. Command Action Card
-	let c2 = createCard('Command / Action', '8be9fd');
-	c2.add('[lightgray]Command or chat message to execute when pressed:[]').left().padBottom(4).row();
+	let c2 = createCard(L10n('Command / Action', 'Команда / действие'), '8be9fd');
+	c2.add(L10n('[lightgray]Command or chat message to execute when pressed:[]', '[lightgray]Команда или сообщение в чат при нажатии:[]')).left().padBottom(4).row();
 	let cmdArea = c2.area(cmd, (txt) => { cmd = txt; }).growX().height(110).get();
 	c2.row();
-	c2.add('[gray]Tip: Multiple commands can be chained using newlines or |[]').fontScale(0.85).left().padTop(4).row();
+	c2.add(L10n('[gray]Tip: Multiple commands can be chained using newlines or |[]', '[gray]Совет: несколько команд можно объединить переносом строки или |[]')).fontScale(0.85).left().padTop(4).row();
 
 	root.row();
 
 	// 3. Server Filter Card
-	let c3 = createCard('Server Filter (Optional)', 'ffd37f');
-	c3.add('[lightgray]Only execute on specific server IPs (comma-separated, leave blank for all):[]').left().padBottom(4).row();
+	let c3 = createCard(L10n('Server Filter (Optional)', 'Фильтр серверов (необязательно)'), 'ffd37f');
+	c3.add(L10n('[lightgray]Only execute on specific server IPs (comma-separated, leave blank for all):[]', '[lightgray]Выполнять только на этих IP серверов (через запятую, пусто — везде):[]')).left().padBottom(4).row();
 	let ipField = c3.field(ips, (txt) => { ips = txt; }).growX().height(38).get();
 
 	root.row();
@@ -332,9 +333,9 @@ function showEditBindDialog(index, existingBind) {
 	actCard.margin(8);
 	let actRow = actCard.table().center().get();
 
-	actRow.button('[#73d216]Save Bind[]', Icon.ok, Styles.grayt, () => {
+	actRow.button(L10n('[#73d216]Save Bind[]', '[#73d216]Сохранить бинд[]'), Icon.ok, Styles.grayt, () => {
 		if (!key || !cmd) {
-			Vars.ui.showInfo('Key and Command cannot be empty.');
+			Vars.ui.showInfo(L10n('Key and Command cannot be empty.', 'Клавиша и команда не могут быть пустыми.'));
 			return;
 		}
 
@@ -356,7 +357,7 @@ function showEditBindDialog(index, existingBind) {
 		showMainMenu();
 	}).size(170, 40).padRight(10);
 
-	actRow.button('Cancel', Icon.cancel, Styles.grayt, () => {
+	actRow.button(L10n('Cancel', 'Отмена'), Icon.cancel, Styles.grayt, () => {
 		d.hide();
 	}).size(140, 40);
 
@@ -468,7 +469,7 @@ Events.run(Trigger.update, () => {
 // Expose this module's config dialog to the mod settings screen (gear button).
 require('pvp-tools/qol/core/settings-ui').register(
 	'core/bind',
-	'Key Binds',
+	L10n('Key Binds', 'Горячие клавиши'),
 	() => {
 		if (!dialog) buildUI();
 		else showMainMenu();

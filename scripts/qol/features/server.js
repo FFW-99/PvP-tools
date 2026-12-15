@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const interceptor = require('pvp-tools/qol/core/interceptor');
 const SETTINGS_KEY = 'qol-custom-servers';
 let dialog = null;
@@ -88,7 +89,7 @@ function getCurrentServer() {
 }
 
 function buildUI() {
-	dialog = new BaseDialog('Servers Menu');
+	dialog = new BaseDialog(L10n('Servers Menu', 'Меню серверов'));
 	dialog.addCloseButton();
 	showMainMenu();
 }
@@ -102,7 +103,7 @@ function showMainMenu() {
 
 	let keys = Object.keys(data);
 	if (keys.length === 0) {
-		table.add('[lightgray]No categories found. Create one!').pad(10).row();
+		table.add(L10n('[lightgray]No categories found. Create one!', '[lightgray]Категорий нет. Создайте первую!')).pad(10).row();
 	} else {
 		keys.forEach((cat) => {
 			let rowTable = new Table();
@@ -118,8 +119,8 @@ function showMainMenu() {
 			rowTable
 				.button(Icon.edit, Styles.cleari, () => {
 					Vars.ui.showTextInput(
-						'Edit Category',
-						'Name',
+						L10n('Edit Category', 'Изменить категорию'),
+						L10n('Name', 'Название'),
 						cat,
 						(text) => {
 							if (text && text !== cat && !data[text]) {
@@ -136,10 +137,10 @@ function showMainMenu() {
 			rowTable
 				.button(Icon.trash, Styles.cleari, () => {
 					Vars.ui.showConfirm(
-						'Delete Category',
-						"Are you sure you want to delete category '" +
+						L10n('Delete Category', 'Удалить категорию'),
+						L10n("Are you sure you want to delete category '", "Удалить категорию '") +
 							cat +
-							"' and all its servers?",
+							L10n("' and all its servers?", "' и все её серверы?"),
 						() => {
 							delete data[cat];
 							saveData(data);
@@ -156,8 +157,8 @@ function showMainMenu() {
 	dialog.cont.add(new ScrollPane(table)).width(520).height(400).row();
 
 	dialog.cont
-		.button('Add Category', Icon.add, () => {
-			Vars.ui.showTextInput('New Category', 'Name', '', (text) => {
+		.button(L10n('Add Category', 'Добавить категорию'), Icon.add, () => {
+			Vars.ui.showTextInput(L10n('New Category', 'Новая категория'), L10n('Name', 'Название'), '', (text) => {
 				if (text && !data[text]) {
 					data[text] = [];
 					saveData(data);
@@ -181,7 +182,7 @@ function showCategory(catName) {
 		.size(50, 50)
 		.padRight(10);
 	header
-		.add('[accent]' + catName + ' Servers')
+		.add('[accent]' + catName + L10n(' Servers', ' — серверы'))
 		.growX()
 		.left();
 	dialog.cont.add(header).width(520).padBottom(10).row();
@@ -192,7 +193,7 @@ function showCategory(catName) {
 	let current = getCurrentServer();
 
 	if (servers.length === 0) {
-		table.add('[lightgray]No servers in this category.').pad(10).row();
+		table.add(L10n('[lightgray]No servers in this category.', '[lightgray]В этой категории нет серверов.')).pad(10).row();
 	} else {
 		servers.forEach((srv, srvIndex) => {
 			let rowTable = new Table();
@@ -237,7 +238,7 @@ function showCategory(catName) {
 					b.add(infoTable).left().growX().minWidth(0);
 
 					let pingLabel = b
-						.add('[lightgray]Pinging...')
+						.add(L10n('[lightgray]Pinging...', '[lightgray]Пинг...'))
 						.right()
 						.padLeft(5)
 						.minWidth(80)
@@ -255,11 +256,11 @@ function showCategory(catName) {
 											pingLabel.setText(
 												'[green]' +
 													host.players +
-													' [lightgray]online'
+													L10n(' [lightgray]online', ' [lightgray]онлайн')
 											);
 										if (mapLabel)
 											mapLabel.setText(
-												'[lightgray]Map: [white]' +
+												L10n('[lightgray]Map: [white]', '[lightgray]Карта: [white]') +
 													host.mapname
 											);
 									})
@@ -270,14 +271,14 @@ function showCategory(catName) {
 									run(() => {
 										if (pingLabel)
 											pingLabel.setText(
-												'[scarlet]Offline'
+												L10n('[scarlet]Offline', '[scarlet]Не в сети')
 											);
 									})
 								);
 							})
 						);
 					} catch (e) {
-						if (pingLabel) pingLabel.setText('[scarlet]Error');
+						if (pingLabel) pingLabel.setText(L10n('[scarlet]Error', '[scarlet]Ошибка'));
 					}
 				}),
 				() => {
@@ -298,8 +299,8 @@ function showCategory(catName) {
 			rowTable
 				.button(Icon.trash, Styles.cleari, () => {
 					Vars.ui.showConfirm(
-						'Delete Server',
-						"Are you sure you want to delete '" + srv.name + "'?",
+						L10n('Delete Server', 'Удалить сервер'),
+						L10n("Are you sure you want to delete '", "Удалить '") + srv.name + "'?",
 						() => {
 							let currentData = loadData();
 							currentData[catName].splice(srvIndex, 1);
@@ -348,7 +349,7 @@ function showCategory(catName) {
 	dialog.cont.add(new ScrollPane(table)).width(520).height(340).row();
 
 	dialog.cont
-		.button('Add Server', Icon.add, () => {
+		.button(L10n('Add Server', 'Добавить сервер'), Icon.add, () => {
 			showEditServerDialog(catName, -1, { name: '', ip: '', port: 6567 });
 		})
 		.size(520, 50)
@@ -356,14 +357,14 @@ function showCategory(catName) {
 }
 
 function showEditServerDialog(catName, index, srvData) {
-	let d = new BaseDialog(index === -1 ? 'Add Server' : 'Edit Server');
+	let d = new BaseDialog(index === -1 ? L10n('Add Server', 'Добавить сервер') : L10n('Edit Server', 'Изменить сервер'));
 	let name = srvData.name;
 	let ip = srvData.ip;
 	let port = srvData.port;
 
 	let t = new Table();
 
-	t.add('Name: ').padRight(5).right();
+	t.add(L10n('Name: ', 'Название: ')).padRight(5).right();
 	let nameField = t
 		.field(name, (text) => (name = text))
 		.size(250, 50)
@@ -378,7 +379,7 @@ function showEditServerDialog(catName, index, srvData) {
 		.get();
 	t.row();
 
-	t.add('Port: ').padRight(5).right().padTop(5);
+	t.add(L10n('Port: ', 'Порт: ')).padRight(5).right().padTop(5);
 	let portField = t
 		.field(port.toString(), (text) => {
 			let p = parseInt(text);
@@ -394,7 +395,7 @@ function showEditServerDialog(catName, index, srvData) {
 	let current = getCurrentServer();
 	if (index === -1 && current) {
 		d.cont
-			.button('Fill Current Server', Icon.download, () => {
+			.button(L10n('Fill Current Server', 'Подставить текущий сервер'), Icon.download, () => {
 				try {
 					ip = String(current.ip);
 					port = parseInt(current.port);
@@ -412,7 +413,7 @@ function showEditServerDialog(catName, index, srvData) {
 	d.buttons
 		.button('@ok', Icon.ok, () => {
 			if (!name || !ip) {
-				Vars.ui.showInfo('Name and IP cannot be empty.');
+				Vars.ui.showInfo(L10n('Name and IP cannot be empty.', 'Название и IP не могут быть пустыми.'));
 				return;
 			}
 			let data = loadData();
@@ -455,7 +456,7 @@ interceptor.add('server', () => {
 // Expose this module's config dialog to the mod settings screen (gear button).
 require('pvp-tools/qol/core/settings-ui').register(
 	'features/server',
-	'Servers',
+	L10n('Servers', 'Серверы'),
 	() => {
 		if (!dialog) buildUI();
 		else showMainMenu();

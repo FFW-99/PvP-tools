@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const interceptor = require('pvp-tools/qol/core/interceptor');
 const uiUtils = require('pvp-tools/qol/ui/utils');
 const SETTINGS_KEY = 'qol-cbinds';
@@ -188,7 +189,7 @@ function loadIconsList() {
 
 function showIconPicker(callback) {
 	loadIconsList();
-	let d = new BaseDialog('Select Icon');
+	let d = new BaseDialog(L10n('Select Icon', 'Выбор значка'));
 	d.addCloseButton();
 
 	let listTable = new Table();
@@ -199,7 +200,7 @@ function showIconPicker(callback) {
 
 	let filterTable = new Table();
 	let searchTable = new Table();
-	searchTable.add('Search: ').padRight(8);
+	searchTable.add(L10n('Search: ', 'Поиск: ')).padRight(8);
 	searchTable.field('', cons(text => {
 		searchQuery = String(text).toLowerCase();
 		rebuild();
@@ -210,7 +211,7 @@ function showIconPicker(callback) {
 	let tabs = ["All", "Standard", "Block", "Item", "Liquid", "Unit"];
 	let tabButtons = {};
 	tabs.forEach(tab => {
-		let btn = tabsTable.button(tab, () => {
+		let btn = tabsTable.button(L10n(tab, { All: 'Все', Standard: 'Обычные', Block: 'Блоки', Item: 'Предметы', Liquid: 'Жидкости', Unit: 'Юниты' }[tab]), () => {
 			currentTab = tab;
 			tabs.forEach(t => {
 				let b = tabButtons[t];
@@ -392,7 +393,7 @@ function rebuildHUD() {
 				});
 			}
 		} else {
-			btn = table.button(btnConfig.name || "Button", btnConfig.noBackground ? Styles.clearNonet : Styles.cleart, () => {
+			btn = table.button(btnConfig.name || L10n("Button", 'Кнопка'), btnConfig.noBackground ? Styles.clearNonet : Styles.cleart, () => {
 				if (!isDraggingBtn) {
 					executeChat(btnConfig.commands);
 				}
@@ -493,7 +494,7 @@ function rebuildHUD() {
 }
 
 function buildUI() {
-	dialog = new BaseDialog('Custom Screen Binds');
+	dialog = new BaseDialog(L10n('Custom Screen Binds', 'Экранные кнопки'));
 	dialog.addCloseButton();
 	showMainMenu();
 }
@@ -515,10 +516,10 @@ function showMainMenu() {
 		return card;
 	}
 
-	let c1 = createCard('On-Screen Action Buttons (' + buttons.length + ')', '50fa7b');
+	let c1 = createCard(L10n('On-Screen Action Buttons (', 'Кнопки действий на экране (') + buttons.length + ')', '50fa7b');
 
 	if (buttons.length === 0) {
-		c1.add('[lightgray]No custom screen buttons configured. Click button below to create one![]').pad(10).left().row();
+		c1.add(L10n('[lightgray]No custom screen buttons configured. Click button below to create one![]', '[lightgray]Своих кнопок на экране пока нет. Нажмите кнопку ниже, чтобы создать![]')).pad(10).left().row();
 	} else {
 		buttons.forEach((btnConfig, index) => {
 			let rowTable = c1.table().growX().pad(2).get();
@@ -540,7 +541,7 @@ function showMainMenu() {
 				if (drawable) {
 					b.image(drawable).size(22).padRight(6);
 				}
-				b.add('[accent]' + (btnConfig.name || (btnConfig.iconName ? "[" + btnConfig.iconName + "]" : "Unnamed")))
+				b.add('[accent]' + (btnConfig.name || (btnConfig.iconName ? "[" + btnConfig.iconName + "]" : L10n("Unnamed", 'Без названия'))))
 					.width(110)
 					.left()
 					.padRight(10)
@@ -565,8 +566,8 @@ function showMainMenu() {
 
 			rowTable.button(Icon.trash, Styles.cleari, () => {
 				Vars.ui.showConfirm(
-					'Delete Custom Button',
-					"Are you sure you want to delete '" + (btnConfig.name || "this button") + "'?",
+					L10n('Delete Custom Button', 'Удалить кнопку'),
+					L10n("Are you sure you want to delete '", 'Удалить «') + (btnConfig.name || L10n("this button", 'эту кнопку')) + L10n("'?", '»?'),
 					() => {
 						let currentButtons = loadButtons();
 						currentButtons.splice(index, 1);
@@ -588,7 +589,7 @@ function showMainMenu() {
 	actCard.margin(8);
 	let actRow = actCard.table().center().get();
 
-	actRow.button('[#73d216]Add Screen Button[]', Icon.add, Styles.grayt, () => {
+	actRow.button(L10n('[#73d216]Add Screen Button[]', '[#73d216]Добавить кнопку[]'), Icon.add, Styles.grayt, () => {
 		showEditDialog(-1, {
 			name: '',
 			iconName: '',
@@ -613,7 +614,7 @@ function showMainMenu() {
 
 function showEditDialog(index, btnData) {
 	let isNew = index === -1;
-	let d = new BaseDialog(isNew ? 'Add Screen Button' : 'Edit Screen Button');
+	let d = new BaseDialog(isNew ? L10n('Add Screen Button', 'Добавить кнопку') : L10n('Edit Screen Button', 'Изменить кнопку'));
 	d.addCloseButton();
 
 	let name = btnData.name || '';
@@ -639,15 +640,15 @@ function showEditDialog(index, btnData) {
 	}
 
 	// 1. Button Identity Card
-	let c1 = createCard('Button Identity & Icon', '50fa7b');
+	let c1 = createCard(L10n('Button Identity & Icon', 'Название и значок кнопки'), '50fa7b');
 
 	let nameRow = c1.table().growX().pad(2).get();
-	nameRow.add('[lightgray]Label / Text: []').left().padRight(8);
+	nameRow.add(L10n('[lightgray]Label / Text: []', '[lightgray]Подпись / текст: []')).left().padRight(8);
 	let nameField = nameRow.field(name, (n) => { name = n; }).height(38).growX().get();
 	c1.row();
 
 	let iconRow = c1.table().growX().pad(2).get();
-	iconRow.add('[lightgray]Icon: []').left().padRight(8);
+	iconRow.add(L10n('[lightgray]Icon: []', '[lightgray]Значок: []')).left().padRight(8);
 	let iconLabel = null;
 	iconRow.button(cons(b => {
 		// b is the TextButton itself, not a Cell, so the label lives in a plain
@@ -658,7 +659,7 @@ function showEditDialog(index, btnData) {
 		if (drawable) {
 			b.image(drawable).size(22).padRight(6);
 		}
-		b.add(iconName ? ('[accent]' + iconName + '[]') : '[gray]Choose Icon...[]');
+		b.add(iconName ? ('[accent]' + iconName + '[]') : L10n('[gray]Choose Icon...[]', '[gray]Выбрать значок...[]'));
 	}), () => {
 		showIconPicker((selectedIcon) => {
 			iconName = selectedIcon.name;
@@ -677,27 +678,27 @@ function showEditDialog(index, btnData) {
 	}).height(38).growX().get().setStyle(Styles.grayt);
 	c1.row();
 
-	c1.check('No Background (Transparent button)', noBackground, (b) => {
+	c1.check(L10n('No Background (Transparent button)', 'Без фона (прозрачная кнопка)'), noBackground, (b) => {
 		noBackground = b;
 	}).padTop(4).left().row();
 
 	root.row();
 
 	// 2. Dimensions Card
-	let c2 = createCard('Size & Dimensions', '8be9fd');
+	let c2 = createCard(L10n('Size & Dimensions', 'Размеры'), '8be9fd');
 	let sizeRow = c2.table().growX().pad(2).get();
-	sizeRow.add('[lightgray]Width: []').left().padRight(4);
+	sizeRow.add(L10n('[lightgray]Width: []', '[lightgray]Ширина: []')).left().padRight(4);
 	let widthField = sizeRow.field(String(widthVal), (w) => {
 		widthVal = parseInt(w) || 50;
 	}).size(65, 36).get();
 
-	sizeRow.add('[lightgray]px  Height: []').padLeft(8).padRight(4);
+	sizeRow.add(L10n('[lightgray]px  Height: []', '[lightgray]пкс  Высота: []')).padLeft(8).padRight(4);
 	let heightField = sizeRow.field(String(heightVal), (h) => {
 		heightVal = parseInt(h) || 50;
 	}).size(65, 36).get();
-	sizeRow.add('[lightgray]px[]').padLeft(4).padRight(12);
+	sizeRow.add(L10n('[lightgray]px[]', '[lightgray]пкс[]')).padLeft(4).padRight(12);
 
-	sizeRow.button('Reset 50x50', Styles.grayt, () => {
+	sizeRow.button(L10n('Reset 50x50', 'Сброс 50x50'), Styles.grayt, () => {
 		widthVal = 50;
 		heightVal = 50;
 		widthField.setText('50');
@@ -708,17 +709,17 @@ function showEditDialog(index, btnData) {
 	root.row();
 
 	// 3. Commands Card
-	let c3 = createCard('Commands / Messages', 'ffd37f');
-	c3.add('[lightgray]Command or chat message executed on click:[]').left().padBottom(4).row();
+	let c3 = createCard(L10n('Commands / Messages', 'Команды / сообщения'), 'ffd37f');
+	c3.add(L10n('[lightgray]Command or chat message executed on click:[]', '[lightgray]Команда или сообщение в чат при нажатии:[]')).left().padBottom(4).row();
 	let cmdArea = c3.area(commands, (txt) => { commands = txt; }).growX().height(100).get();
 	c3.row();
-	c3.add('[gray]Tip: Multiple commands can be chained using newlines or |[]').fontScale(0.85).left().padTop(4).row();
+	c3.add(L10n('[gray]Tip: Multiple commands can be chained using newlines or |[]', '[gray]Совет: несколько команд можно объединить переносом строки или |[]')).fontScale(0.85).left().padTop(4).row();
 
 	root.row();
 
 	// 4. Server Filter Card
-	let c4 = createCard('Server Filter (Optional)', 'f1fa8c');
-	c4.add('[lightgray]Only show on specific server IPs (comma-separated, leave blank for all):[]').left().padBottom(4).row();
+	let c4 = createCard(L10n('Server Filter (Optional)', 'Фильтр серверов (необязательно)'), 'f1fa8c');
+	c4.add(L10n('[lightgray]Only show on specific server IPs (comma-separated, leave blank for all):[]', '[lightgray]Показывать только на серверах с этими IP (через запятую, пусто — на всех):[]')).left().padBottom(4).row();
 	let ipField = c4.field(ips, (txt) => { ips = txt; }).growX().height(38).get();
 
 	root.row();
@@ -728,9 +729,9 @@ function showEditDialog(index, btnData) {
 	actCard.margin(8);
 	let actRow = actCard.table().center().get();
 
-	actRow.button('[#73d216]Save Button[]', Icon.ok, Styles.grayt, () => {
+	actRow.button(L10n('[#73d216]Save Button[]', '[#73d216]Сохранить кнопку[]'), Icon.ok, Styles.grayt, () => {
 		if (!name && !iconName) {
-			Vars.ui.showInfo('Button must have either a Label/Text or an Icon.');
+			Vars.ui.showInfo(L10n('Button must have either a Label/Text or an Icon.', 'У кнопки должна быть подпись или значок.'));
 			return;
 		}
 
@@ -761,7 +762,7 @@ function showEditDialog(index, btnData) {
 		showMainMenu();
 	}).size(170, 40).padRight(10);
 
-	actRow.button('Cancel', Icon.cancel, Styles.grayt, () => {
+	actRow.button(L10n('Cancel', 'Отмена'), Icon.cancel, Styles.grayt, () => {
 		d.hide();
 	}).size(140, 40);
 
@@ -829,7 +830,7 @@ Events.run(Trigger.update, () => {
 // Expose this module's config dialog to the mod settings screen (gear button).
 require('pvp-tools/qol/core/settings-ui').register(
 	'ui/cbinds',
-	'Custom Screen Binds',
+	L10n('Custom Screen Binds', 'Экранные кнопки'),
 	() => handleCommand([]),
 	{ menuSafe: true }
 );

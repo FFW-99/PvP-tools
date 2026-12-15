@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
 const limiter = require('pvp-tools/pvp/limiter');
@@ -59,6 +60,7 @@ let cacheInitialized = false;
 let currentlyFillingBuilding = null;
 
 const ItemTurretClass = Packages.mindustry.world.blocks.defense.turrets.ItemTurret;
+const SeparatorClass = Packages.mindustry.world.blocks.production.Separator;
 const GenericCrafterClass = Packages.mindustry.world.blocks.production.GenericCrafter;
 const UnitFactoryClass = Packages.mindustry.world.blocks.units.UnitFactory;
 const ReconstructorClass = Packages.mindustry.world.blocks.units.Reconstructor;
@@ -148,7 +150,8 @@ function getBlockInfo(block) {
 
 	let name = String(block.name);
 	let isTurret = block instanceof ItemTurretClass;
-	let isCrafter = block instanceof GenericCrafterClass;
+	// Separators (separator, disassembler) are not GenericCrafters but take items the same way.
+	let isCrafter = block instanceof GenericCrafterClass || block instanceof SeparatorClass;
 	let isUnit = block instanceof UnitFactoryClass;
 	let isRecon = block instanceof ReconstructorClass;
 	let isHeal = block instanceof MendProjectorClass;
@@ -493,7 +496,7 @@ function showItemPriorityDialog(blockName, title, listKey, disabledKey, fallback
 		return card;
 	}
 
-	let card = createCard(title + ' & Toggles (Top = First Loaded)', 'ffd37f');
+	let card = createCard(title + L10n(' & Toggles (Top = First Loaded)', ' и переключатели (верхнее загружается первым)'), 'ffd37f');
 	let listTable = card.table().top().left().growX().get();
 
 	let rebuildRows = () => {
@@ -569,7 +572,7 @@ function showAmmoPriorityDialog(blockName) {
 	if (!blockObj) return;
 	showItemPriorityDialog(
 		blockName,
-		'Ammo Priority',
+		L10n('Ammo Priority', 'Приоритет боеприпасов'),
 		'ammoPriority',
 		'disabledAmmo',
 		() => getTurretAmmoList(blockObj)
@@ -584,7 +587,7 @@ function showFuelPriorityDialog(blockName) {
 	ensureFuelSettings(info, state.blockSettings[blockName]);
 	showItemPriorityDialog(
 		blockName,
-		'Fuel Priority',
+		L10n('Fuel Priority', 'Приоритет топлива'),
 		'fuelPriority',
 		'disabledFuel',
 		() => {
@@ -598,7 +601,7 @@ function showFuelPriorityDialog(blockName) {
 
 function showSettingsDialog() {
 	initCache();
-	let d = new BaseDialog('Autofill Config');
+	let d = new BaseDialog(L10n('Autofill Config', 'Настройки автозаправки'));
 	d.addCloseButton();
 
 	let root = new Table();
@@ -614,20 +617,20 @@ function showSettingsDialog() {
 	}
 
 	// 1. Global Settings Card
-	let c1 = createCard('Global Autofill Settings', '50fa7b');
-	c1.check('Enable Autofill', state.enabled, b => {
+	let c1 = createCard(L10n('Global Autofill Settings', 'Общие настройки автозаправки'), '50fa7b');
+	c1.check(L10n('Enable Autofill', 'Включить автозаправку'), state.enabled, b => {
 		state.enabled = b;
 		saveSettings();
 	}).pad(3).left().row();
-	c1.check('Draw Target Outline & Range', state.drawOutline, b => {
+	c1.check(L10n('Draw Target Outline & Range', 'Показывать контур цели и радиус'), state.drawOutline, b => {
 		state.drawOutline = b;
 		saveSettings();
 	}).pad(3).left().row();
-	c1.check('Fetch Ammo When Turret Selected', state.turretSelectionFetch, b => {
+	c1.check(L10n('Fetch Ammo When Turret Selected', 'Брать боеприпасы, когда выбрана турель'), state.turretSelectionFetch, b => {
 		state.turretSelectionFetch = b;
 		saveSettings();
 	}).pad(3).left().row();
-	c1.check('Take Turret Ammo from Container/Vault (Away from Core)', state.storageAutofill, b => {
+	c1.check(L10n('Take Turret Ammo from Container/Vault (Away from Core)', 'Брать боеприпасы для турелей из контейнера/хранилища (вдали от ядра)'), state.storageAutofill, b => {
 		state.storageAutofill = b;
 		saveSettings();
 	}).pad(3).left().row();
@@ -647,7 +650,7 @@ function showSettingsDialog() {
 	};
 	stepper('Заправлять, если меньше %', () => state.fillPercent, v => state.fillPercent = v, 5, 5, 100);
 	stepper('Оставлять в ядре (каждого)', () => state.coreReserve, v => state.coreReserve = v, 50, 0, 10000);
-	stepper('Действий за 6 сек (сервер: 25)', () => limiter.getLimit(), v => limiter.setLimit(v), 1, 5, 24);
+	stepper('Действий за 6 сек (на сервере обычно 25)', () => limiter.getLimit(), v => limiter.setLimit(v), 1, 5, 50);
 
 	c1.add('[accent]Типы блоков[]').left().padTop(6).row();
 	CATEGORIES.forEach(c => {
@@ -660,7 +663,7 @@ function showSettingsDialog() {
 	root.row();
 
 	// 2. Block Priorities Card
-	let c2 = createCard('Block Priorities & Ammo Config', 'ffd37f');
+	let c2 = createCard(L10n('Block Priorities & Ammo Config', 'Приоритеты блоков и боеприпасы'), 'ffd37f');
 	let sortedBlockNames = Object.keys(state.blockSettings).sort((a, b) => {
 		let pA = state.blockSettings[a].priority;
 		let pB = state.blockSettings[b].priority;
@@ -682,7 +685,7 @@ function showSettingsDialog() {
 		let nameCell = row.add('[white]' + (blockObj.localizedName || name)).left().growX().minWidth(0);
 		nameCell.get().setEllipsis(true);
 
-		row.add('[lightgray]P:[]').padRight(2);
+		row.add(L10n('[lightgray]P:[]', '[lightgray]П:[]')).padRight(2);
 		let pLabel = row.add(String(bSettings.priority)).color(Pal.accent).width(30).center().get();
 
 		row.button('-', Styles.grayt, () => {
@@ -699,12 +702,12 @@ function showSettingsDialog() {
 
 		let info = getBlockInfo(blockObj);
 		if (info && info.isTurret) {
-			let ammoBtn = row.button('Ammo', Styles.grayt, () => {
+			let ammoBtn = row.button(L10n('Ammo', 'Патроны'), Styles.grayt, () => {
 				showAmmoPriorityDialog(name);
 			}).size(76, 32).get();
 			ammoBtn.getLabel().setFontScale(0.85);
 		} else if (info && info.isFuelSelectable) {
-			let fuelBtn = row.button('Fuel', Styles.grayt, () => {
+			let fuelBtn = row.button(L10n('Fuel', 'Топливо'), Styles.grayt, () => {
 				showFuelPriorityDialog(name);
 			}).size(76, 32).get();
 			fuelBtn.getLabel().setFontScale(0.85);
@@ -737,7 +740,7 @@ const autofillHandler = (args) => {
 	}
 	
 	if (args[1] && !interceptor.isBooleanArg(args[1])) {
-		notify('[lightgray]Usage: !autofill <1/0/s?>');
+		notify(L10n('[lightgray]Usage: !autofill <1/0/s?>', '[lightgray]Использование: !autofill <1/0/s?>'));
 		return;
 	}
 	
@@ -745,8 +748,8 @@ const autofillHandler = (args) => {
 	state.enabled = interceptor.parseToggle(state.enabled, args[1]);
 	saveSettings();
 	notify(
-		'[lightgrey]Autofill ' +
-			(state.enabled ? '[green]ON' : '[scarlet]OFF')
+		L10n('[lightgrey]Autofill ', '[lightgrey]Автозаправка: ') +
+			(state.enabled ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ'))
 	);
 };
 
@@ -1125,7 +1128,7 @@ Events.run(Trigger.draw, () => {
 
 require('pvp-tools/qol/core/settings-ui').register(
 	'features/autofill',
-	'Autofill',
+	L10n('Autofill', 'Автозаправка'),
 	showSettingsDialog,
 	{ menuSafe: true }
 );
