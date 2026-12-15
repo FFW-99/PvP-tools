@@ -170,7 +170,7 @@ Events.on(WorldLoadEvent, () => {
 
 interceptor.add('render', (args) => {
 	if (args.length < 2) {
-		notify('[lightgray]!render <bullet|unit|block|layer> <1/0?>');
+		notify(L10n('[lightgray]!render <bullet|unit|block|layer> <1/0?>', '[lightgray]!render <bullet|unit|block|layer> <1/0?> (пули, юниты, блоки, слои)'));
 		return;
 	}
 
@@ -200,6 +200,6 @@ interceptor.add('render', (args) => {
 		applyRenderSettings();
 		notify(L10n('[lightgray]Block Layers ', '[lightgray]Слои построек: ') + (renderLayers ? L10n('[green]ON', '[green]ВКЛ') : L10n('[scarlet]OFF', '[scarlet]ВЫКЛ')));
 	} else {
-		notify('[lightgray]!render <bullet|unit|block|layer> <1/0?>');
+		notify(L10n('[lightgray]!render <bullet|unit|block|layer> <1/0?>', '[lightgray]!render <bullet|unit|block|layer> <1/0?> (пули, юниты, блоки, слои)'));
 	}
 });

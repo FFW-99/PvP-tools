@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 let mineEnabled = false,
 	buildEnabled = false,
 	manualTarget = false,
@@ -245,7 +246,7 @@ interceptor.add('ai', (a) => {
 			if (a[2] === '-1') {
 				manualTarget = false;
 				followTarget = null;
-				notify('[lightgrey]Build [green]AUTO');
+				notify(L10n('[lightgrey]Build [green]AUTO', '[lightgrey]Помощь в стройке: [green]АВТО'));
 			} else if (
 				a[2] &&
 				!interceptor.isBooleanArg(a[2])

@@ -1,3 +1,4 @@
+const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
 
@@ -11,7 +12,7 @@ Events.on(WorldLoadEvent, () => {
 
 interceptor.add('urange', (args) => {
 	if (args[1] && !interceptor.isBooleanArg(args[1])) {
-		notify('[lightgray]Usage: !urange <1/0?>');
+		notify(L10n('[lightgray]Usage: !urange <1/0?>', '[lightgray]Использование: !urange <1/0?>'));
 		return;
 	}
 	urangeEnabled = interceptor.parseToggle(urangeEnabled, args[1]);

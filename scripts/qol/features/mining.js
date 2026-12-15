@@ -601,7 +601,7 @@ const miningHandler = (args) => {
 	if (arg1 === 'free' || arg1 === 'f') {
 		let pct = parseInt(args[2]);
 		if (isNaN(pct) || pct < 0 || pct > 100)
-			return notify('[lightgrey]!mining free <0-100>');
+			return notify(L10n('[lightgrey]!mining free <0-100>', '[lightgrey]!mining free <0-100> (процент свободных юнитов)'));
 		state.freePercent = pct;
 		notify(L10n('[green]Free units set to [accent]', '[green]Свободных юнитов: [accent]') + pct + '%');
 		return;
@@ -612,7 +612,7 @@ const miningHandler = (args) => {
 		if (args[2] !== undefined && String(args[2]).trim() !== '') {
 			time = parseFloat(args[2]);
 			if (isNaN(time) || time < 0)
-				return notify('[lightgrey]!mining set <sec>');
+				return notify(L10n('[lightgrey]!mining set <sec>', '[lightgrey]!mining set <секунд>'));
 		} else {
 			time = state.interval;
 			if (time <= 0) time = 5;
@@ -645,7 +645,7 @@ const miningHandler = (args) => {
 
 	if (arg1 === 'ignore' || arg1 === 'ig') {
 		if (args.length < 4)
-			return notify('[lightgrey]!mining ignore <unit> <items.../clear>');
+			return notify(L10n('[lightgrey]!mining ignore <unit> <items.../clear>', '[lightgrey]!mining ignore <юнит> <предметы.../clear>'));
 
 		let uName = args[2] ? String(args[2]).toLowerCase().trim() : '';
 		if (!state.units.hasOwnProperty(uName))
