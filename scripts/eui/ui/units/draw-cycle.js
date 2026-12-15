@@ -1,3 +1,4 @@
+const cam = require("pvp-tools/eui/utils/camera");
 const bars = require("pvp-tools/eui/ui/units/health-shield-bar");
 const playerTracker = require("pvp-tools/eui/ui/units/player-tracker");
 const logicTracker = require("pvp-tools/eui/ui/units/logic-tracker");
@@ -15,7 +16,6 @@ Events.run(Trigger.draw, () => {
 
     if (!showUnitBar && !trackLogicControl && !trackPlayerCursor) return;
 
-    const cam = require("pvp-tools/eui/utils/camera");
     Groups.unit.each((unit) => {
         // units outside of the screen are not worth any work
         if (!cam.isIn(unit.x, unit.y)) return;

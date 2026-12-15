@@ -1,5 +1,7 @@
 "use strict";
 
+const Route = require("pvp-tools/pvp/route");
+
 let DEBUG = false;
 
 function debugLog(tag, blockName, x, y, reason) {
@@ -84,7 +86,7 @@ function canPlaceWithoutPlanCollision(plan, team, planned) {
 function commitPlans(plans) {
     if (Vars.player == null || Vars.player.unit() == null) return;
     // exit of the drill network to the core, when the core is close
-    plans = plans.concat(require("pvp-tools/pvp/route").extend(plans, Vars.player.team()));
+    plans = plans.concat(Route.extend(plans, Vars.player.team()));
 
     let previewKey = Core.bundle.get("auto-drill.settings.mobile-preview-plans", "Preview Plans Before Building (Mobile)");
     let useMobilePreview = Vars.mobile

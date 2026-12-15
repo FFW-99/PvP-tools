@@ -1,11 +1,12 @@
 // Two HUD buttons: autofill on/off and autofill settings.
 const pvpSettings = require('pvp-tools/pvp/settings');
+// modules can only be resolved while the mod loads, not later inside callbacks
+const autofill = (global.qolActiveModules && global.qolActiveModules.indexOf('features/autofill') !== -1)
+	? require('pvp-tools/qol/features/autofill') : null;
 
 if (!Vars.headless) {
 	Events.on(ClientLoadEvent, cons(e => {
-		let modules = global.qolActiveModules;
-		if (!modules || modules.indexOf('features/autofill') === -1) return;
-		const autofill = require('pvp-tools/qol/features/autofill');
+		if (autofill == null) return;
 		const size = Vars.mobile ? 40 : 30;
 		pvpSettings.register('autofill', () => autofill.openSettings());
 
