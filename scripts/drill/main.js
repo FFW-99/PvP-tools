@@ -521,7 +521,7 @@ function initAutoDrill() {
     const bSize = getButtonSize();
     Vars.ui.hudGroup.fill(cons(function(t) {
         state.enableButton = t.button(
-            new TextureRegionDrawable(Core.atlas.find("pvp-tools-logo")),
+            new TextureRegionDrawable(Core.atlas.find("pvp-tools-drill-logo")),
             Styles.emptyTogglei,
             run(guard("toggle button", function() {
                 setEnabled(!state.enabled);
