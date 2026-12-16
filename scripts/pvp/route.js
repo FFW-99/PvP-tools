@@ -196,7 +196,8 @@ function extend(plans, team) {
         let maxDist = Core.settings.getInt("pvp-route-range", 50);
         if (core == null || core.dist > maxDist) return [];
 
-        let erekir = belts[0].block instanceof Packages.mindustry.world.blocks.distribution.Duct;
+        let erekir = belts[0].block instanceof Packages.mindustry.world.blocks.distribution.Duct
+            && !(belts.some(p => p.block instanceof Packages.mindustry.world.blocks.distribution.Conveyor));
         let bridges = !erekir && setting("pvp-route-bridges", true)
             && Blocks.itemBridge.isPlaceable() && Blocks.conveyor.isPlaceable();
         let belt = erekir ? Blocks.duct : Blocks.conveyor;

@@ -213,7 +213,7 @@ function getConnectedTiles(tile, maxTiles) {
     let visited = new IntSet();
 
     let sourceItem = tile.drop();
-    let wallBlock = Blocks.copperWall.environmentBuildable() ? Blocks.copperWall : Blocks.berylliumWall;
+    let wallBlock = isErekir() ? Blocks.berylliumWall : Blocks.copperWall;
     let team = Vars.player.team();
 
     while (head < queue.length && tiles.length < limit) {
@@ -249,7 +249,19 @@ function getConnectedTiles(tile, maxTiles) {
     return tiles;
 }
 
+/** True on Erekir (ducts); false on Serpulo and anywhere else (conveyors / bridges). */
+function isErekir() {
+    try {
+        let r = Vars.state.rules;
+        if (r.sector != null && r.sector.planet != null) return r.sector.planet === Planets.erekir;
+        return r.planet === Planets.erekir;
+    } catch (e) {
+        return false;
+    }
+}
+
 module.exports = {
+    isErekir: isErekir,
     get DEBUG() { return DEBUG; },
     set DEBUG(v) { DEBUG = !!v; },
     isWithinWorld: isWithinWorld,
