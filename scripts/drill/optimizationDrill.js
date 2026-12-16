@@ -365,7 +365,7 @@ function tryBridgeJump(bounds, stub, team, allPlans, beltPos, placed, w, h, x0, 
 function placeConveyorRouting(selection, team, allPlans) {
     if (selection.length === 0) return;
 
-    let belt = Util.isErekir() ? Blocks.duct : Blocks.conveyor;
+    let belt = Util.useDuct() ? Blocks.duct : Blocks.conveyor;
 
     // bounding box of every drill footprint, plus a margin so belts can reach open ground
     let minX = 0;

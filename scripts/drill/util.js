@@ -213,7 +213,7 @@ function getConnectedTiles(tile, maxTiles) {
     let visited = new IntSet();
 
     let sourceItem = tile.drop();
-    let wallBlock = isErekir() ? Blocks.berylliumWall : Blocks.copperWall;
+    let wallBlock = Blocks.copperWall.environmentBuildable() ? Blocks.copperWall : Blocks.berylliumWall;
     let team = Vars.player.team();
 
     while (head < queue.length && tiles.length < limit) {
@@ -249,19 +249,21 @@ function getConnectedTiles(tile, maxTiles) {
     return tiles;
 }
 
-/** True on Erekir (ducts); false on Serpulo and anywhere else (conveyors / bridges). */
-function isErekir() {
+/**
+ * Belt type for drill routing. Erekir duct moves 15 items/s (Serpulo titanium conveyor 10/s),
+ * so with "prefer Erekir" on, it is used wherever it can be placed (also on custom maps).
+ */
+function useDuct() {
     try {
-        let r = Vars.state.rules;
-        if (r.sector != null && r.sector.planet != null) return r.sector.planet === Planets.erekir;
-        return r.planet === Planets.erekir;
+        if (!Core.settings.getBool("pvp-prefer-duct", true)) return false;
+        return Blocks.duct.isPlaceable() && Blocks.duct.environmentBuildable();
     } catch (e) {
         return false;
     }
 }
 
 module.exports = {
-    isErekir: isErekir,
+    useDuct: useDuct,
     get DEBUG() { return DEBUG; },
     set DEBUG(v) { DEBUG = !!v; },
     isWithinWorld: isWithinWorld,

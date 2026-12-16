@@ -199,6 +199,7 @@ function registerSettings() {
         addDivider();
         addDesc("Плазменный бур");
         addSubGroup(function(sub) {
+            sub.checkPref("pvp-prefer-duct", true);
             sub.checkPref("pvp-route-core", true);
             sub.checkPref("pvp-route-bridges", true);
             sub.sliderPref("pvp-route-range", 50, 10, 120, 5, strProc);
