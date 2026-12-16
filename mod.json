@@ -6,6 +6,5 @@
     "version": "1.0",
     "minGameVersion": "159.5",
     "hidden": true,
-    "main": "main.js",
     "repo": "FFW-99/PvP-tools"
 }
