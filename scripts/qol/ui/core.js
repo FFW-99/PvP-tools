@@ -231,6 +231,7 @@ function getTeamPowerInfo(team) {
 
 		let frac = c > 0 ? (s / c) : (p >= n && p > 0 ? 1.0 : 0.0);
 		gridList.push({
+			graph: g,
 			balance: Math.round(b),
 			stored: Math.round(s),
 			capacity: Math.round(c),
@@ -541,6 +542,100 @@ function attachDraggable(table, pData, prefix) {
 	pData.dragListener = listener;
 }
 
+// ---------------- Power hover highlight ----------------
+// Hovering (or tapping on mobile) a power bar outlines the blocks of that grid in the
+// world: green = produces power, red = consumes, cyan = battery. The number above a
+// block is its own production/consumption per second.
+let powerHoverBar = null;
+let powerPinnedBar = null;
+let powerBlocks = [];
+let powerBlocksTimer = 0;
+let powerBlocksKey = '';
+
+function activePowerBar() {
+	return powerHoverBar || powerPinnedBar;
+}
+
+function collectPowerBlocks(bar) {
+	let out = [];
+	let graphs = [];
+	if (bar.hoverGraph) {
+		graphs.push(bar.hoverGraph);
+	} else {
+		let set = scanTeamPowerGraphs(bar.hoverTeam);
+		if (set) {
+			let items = set.orderedItems();
+			for (let i = 0; i < items.size; i++) graphs.push(items.get(i));
+		}
+	}
+	for (let gi = 0; gi < graphs.length; gi++) {
+		let all = graphs[gi].all;
+		for (let i = 0; i < all.size; i++) {
+			let b = all.get(i);
+			if (!b || !b.block) continue;
+			let prod = 0;
+			let cons = 0;
+			try {
+				if (b.block.outputsPower) prod = b.getPowerProduction() * 60;
+				if (b.block.consPower != null) cons = b.block.consPower.requestedPower(b) * 60;
+			} catch (e) {}
+			let battery = b.block.consPower != null && b.block.consPower.buffered;
+			out.push({ b: b, net: prod - cons, battery: battery, size: b.block.size });
+		}
+	}
+	return out;
+}
+
+Events.run(Trigger.draw, () => {
+	let bar = activePowerBar();
+	if (!bar || !bar.hoverTeam || !Vars.state.isGame()) return;
+
+	powerBlocksTimer--;
+	let key = (bar.hoverGraph ? 'g' : 'a') + bar.hoverTeam.id;
+	if (powerBlocksTimer <= 0 || key !== powerBlocksKey) {
+		powerBlocksTimer = 20;
+		powerBlocksKey = key;
+		powerBlocks = collectPowerBlocks(bar);
+	}
+
+	let cam = Core.camera;
+	let font = Fonts.outline;
+	let scl = Packages.arc.scene.ui.layout.Scl.scl(1);
+	let oldScale = font.getData().scaleX;
+	let labels = 0;
+
+	Draw.z(Layer.max);
+	font.setUseIntegerPositions(false);
+	font.getData().setScale(0.22 / scl);
+
+	for (let i = 0; i < powerBlocks.length; i++) {
+		let r = powerBlocks[i];
+		let b = r.b;
+		if (!b || b.dead || b.tile == null || b.tile.build !== b) continue;
+		let half = r.size * 4;
+		if (Math.abs(b.x - cam.position.x) > cam.width / 2 + half || Math.abs(b.y - cam.position.y) > cam.height / 2 + half) continue;
+
+		let col = r.battery ? Color.cyan : (r.net > 0.01 ? Color.green : (r.net < -0.01 ? Color.scarlet : Color.gray));
+		Lines.stroke(1.2);
+		Draw.color(col, 0.9);
+		Lines.rect(b.x - half, b.y - half, half * 2, half * 2);
+		Draw.color(col, 0.18);
+		Fill.rect(b.x, b.y, half * 2, half * 2);
+
+		if (labels < 250 && Math.abs(r.net) > 0.01) {
+			labels++;
+			let txt = (r.net > 0 ? '+' : '') + formatNum(Math.round(r.net));
+			font.setColor(col);
+			font.draw(txt, b.x, b.y + half + 5, 0, AlignCenter, false);
+		}
+	}
+
+	font.getData().setScale(oldScale);
+	font.setUseIntegerPositions(true);
+	font.setColor(Color.white);
+	Draw.reset();
+});
+
 // ---------------- Custom Progress Bar for Power ----------------
 function createBarElement(barH) {
 	let bar = extend(Element, {
@@ -591,6 +686,23 @@ function createBarElement(barH) {
 			Draw.reset();
 		}
 	});
+	bar.touchable = TouchableEnabled;
+	bar.addListener(
+		extend(InputListener, {
+			enter(e, x, y, p, from) {
+				powerHoverBar = bar;
+			},
+			exit(e, x, y, p, to) {
+				if (powerHoverBar === bar) powerHoverBar = null;
+			},
+			touchDown(e, x, y, p, btn) {
+				// phones have no hover: a tap pins/unpins the highlight
+				if (!Vars.mobile) return false;
+				powerPinnedBar = powerPinnedBar === bar ? null : bar;
+				return true;
+			},
+		})
+	);
 	return bar;
 }
 
@@ -780,6 +892,8 @@ function updatePowerContainer(p, powerInfo) {
 		if (bar) {
 			let bal = powerInfo.totalBalance;
 			let balSign = bal > 0 ? '+' : '';
+			bar.hoverTeam = p.team;
+			bar.hoverGraph = null;
 			bar.fraction = powerInfo.totalFraction;
 			bar.centerText = balSign + formatNum(bal);
 			bar.barColor = bal < 0 ? Color.valueOf("e55454") : (powerInfo.totalStored > 0 ? Pal.accent : Pal.power);
@@ -798,6 +912,8 @@ function updatePowerContainer(p, powerInfo) {
 			if (bar && g) {
 				let bal = g.balance;
 				let balSign = bal > 0 ? '+' : '';
+				bar.hoverTeam = p.team;
+				bar.hoverGraph = g.graph;
 				bar.fraction = g.fraction;
 				bar.centerText = balSign + formatNum(bal);
 				bar.barColor = bal < 0 ? Color.valueOf("e55454") : (g.stored > 0 ? Pal.accent : Pal.power);
@@ -1093,6 +1209,9 @@ if (Vars.ui && Vars.ui.hudGroup) initUI();
 else Events.on(ClientLoadEvent, initUI);
 
 Events.on(WorldLoadEvent, () => {
+	powerHoverBar = null;
+	powerPinnedBar = null;
+	powerBlocks = [];
 	for (let id in corePanels) {
 		if (corePanels[id] && corePanels[id].table) corePanels[id].table.remove();
 	}

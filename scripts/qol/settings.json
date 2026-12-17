@@ -21,6 +21,7 @@
   "features/detector": false,
   "features/assist": false,
   "features/autofill": true,
+  "features/healers": true,
   "features/logger": false,
   "features/server": false,
   "features/mute": false,

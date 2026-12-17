@@ -13,6 +13,22 @@ let anchorY = Core.settings.getString('map-anchorY', 'free');
 let posOffsetX = Core.settings.getFloat('map-offsetX', Core.settings.getFloat('map-x', 15));
 let posOffsetY = Core.settings.getFloat('map-offsetY', Core.settings.getFloat('map-y', 400));
 let mapSize = Core.settings.getInt('map-size', 200);
+const MIN_SIZE = 60;
+const MAX_SIZE = 1000;
+let resizing = null,
+	resizeStartSize = 0,
+	resizeStartX = 0,
+	resizeStartY = 0;
+
+// The strips sit on the sides facing the screen centre, so they can always be dragged
+// outward into free space (a minimap in the right corner is stretched to the left).
+function resizeSides() {
+	return {
+		h: anchorX === 'right' ? 'left' : 'right',
+		v: anchorY === 'top' ? 'bottom' : 'top',
+	};
+}
+
 
 let playerMode = Core.settings.getInt('cmap-player-mode', 0);
 let unitOutline = Core.settings.getBool('cmap-unit-outline', false);
@@ -243,6 +259,16 @@ const initUI = () => {
 				cam.height * pyScl
 			);
 
+			// White strips along the resize edges (the edges facing the screen centre)
+			let sides = resizeSides();
+			let th = scl * 3;
+			let hxEdge = sides.h === 'right' ? this.x + this.width - th / 2 : this.x + th / 2;
+			let vyEdge = sides.v === 'top' ? this.y + this.height - th / 2 : this.y + th / 2;
+			Draw.color(colorWhite, resizing ? 1 : 0.75);
+			Fill.rect(hxEdge, this.y + this.height / 2, th, this.height - th * 2);
+			Fill.rect(this.x + this.width / 2, vyEdge, this.width - th * 2, th);
+			Fill.rect(hxEdge, vyEdge, th * 2.4, th * 2.4);
+
 			Draw.reset();
 			this.clipEnd();
 		},
@@ -256,6 +282,7 @@ const initUI = () => {
 		offsetY = 0;
 	let pressTask = null;
 	const KeyCode = Packages.arc.input.KeyCode;
+	const HIT = 12; // thickness of the grab area of the resize strips, px
 
 	let pan = (x, y) => {
 		let tiles = Vars.world.tiles;
@@ -264,6 +291,17 @@ const initUI = () => {
 			(x / mapElem.getWidth()) * max,
 			(y / mapElem.getHeight()) * max
 		);
+	};
+
+	// Which resize strips (if any) the point touches. Local element coordinates.
+	let hitHandle = (x, y) => {
+		let sides = resizeSides();
+		let w = mapElem.getWidth(),
+			h = mapElem.getHeight();
+		let onH = sides.h === 'right' ? x >= w - HIT : x <= HIT;
+		let onV = sides.v === 'top' ? y >= h - HIT : y <= HIT;
+		if (!onH && !onV) return null;
+		return { h: onH ? sides.h : null, v: onV ? sides.v : null };
 	};
 
 	mapElem.update(() => {
@@ -275,40 +313,53 @@ const initUI = () => {
 	mapElem.addListener(
 		extend(InputListener, {
 			touchDown(e, x, y, p, btn) {
+				isMoving = isPanning = false;
+				resizing = null;
+
+				// Right button: carry the minimap around the screen.
 				if (btn === KeyCode.mouseRight) {
-					isPanning = true;
-					pan(x, y);
+					isMoving = true;
+					offsetX = e.stageX - mapTable.x;
+					offsetY = e.stageY - mapTable.y;
 					return true;
 				}
 
-				isMoving = isPanning = false;
+				// Left button on a white strip: resize.
+				let hit = hitHandle(x, y);
+				if (hit) {
+					resizing = hit;
+					resizeStartSize = mapSize;
+					resizeStartX = e.stageX;
+					resizeStartY = e.stageY;
+					return true;
+				}
+
+				// Left button elsewhere: click toggles the big map, hold or drag pans the camera.
 				startX = x;
 				startY = y;
-				offsetX = e.stageX - mapTable.x;
-				offsetY = e.stageY - mapTable.y;
-
 				if (pressTask) pressTask.cancel();
 				pressTask = Timer.schedule(() => {
-					if (!isMoving) {
-						isPanning = true;
-						pan(x, y);
-					}
+					isPanning = true;
+					pan(x, y);
 				}, 0.4);
-
 				return true;
 			},
 			touchDragged(e, x, y, p) {
-				if (isPanning) {
-					pan(x, y);
+				if (resizing) {
+					let dx = e.stageX - resizeStartX;
+					let dy = e.stageY - resizeStartY;
+					let sum = 0,
+						n = 0;
+					if (resizing.h) {
+						sum += resizing.h === 'right' ? dx : -dx;
+						n++;
+					}
+					if (resizing.v) {
+						sum += resizing.v === 'top' ? dy : -dy;
+						n++;
+					}
+					setMapSize(Mathf.clamp(Math.round(resizeStartSize + sum / Math.max(1, n)), MIN_SIZE, MAX_SIZE));
 					return true;
-				}
-
-				if (
-					!isMoving &&
-					(Math.abs(x - startX) > 5 || Math.abs(y - startY) > 5)
-				) {
-					isMoving = true;
-					if (pressTask) pressTask.cancel();
 				}
 
 				if (isMoving) {
@@ -329,22 +380,38 @@ const initUI = () => {
 					posOffsetX = btnX;
 					posOffsetY = btnY;
 					mapTable.setPosition(btnX, btnY);
+					return true;
+				}
+
+				if (!isPanning && (Math.abs(x - startX) > 5 || Math.abs(y - startY) > 5)) {
+					if (pressTask) pressTask.cancel();
+					isPanning = true;
+				}
+				if (isPanning) {
+					pan(x, y);
 				}
 				return true;
 			},
 			touchUp(e, x, y, p, btn) {
 				if (pressTask) pressTask.cancel();
 
+				if (resizing) {
+					resizing = null;
+					saveMapPosition();
+					return true;
+				}
+				if (isMoving) {
+					isMoving = false;
+					saveMapPosition();
+					return true;
+				}
 				if (isPanning) {
 					isPanning = false;
 					return true;
 				}
 
-				if (!isMoving && btn === KeyCode.mouseLeft) {
+				if (btn === KeyCode.mouseLeft) {
 					Vars.ui.minimapfrag.toggle();
-				} else if (isMoving) {
-					saveMapPosition();
-					isMoving = false;
 				}
 				return true;
 			},
@@ -391,6 +458,19 @@ function applyAnchoredPosition() {
 }
 
 uiUtils.onResize(applyAnchoredPosition);
+
+function setMapSize(size) {
+	if (size === mapSize) return;
+	mapSize = size;
+	Core.settings.put('map-size', new java.lang.Integer(mapSize));
+	if (mapTable && mapElem) {
+		mapTable.clearChildren();
+		mapTable.add(mapElem).size(mapSize).row();
+		mapTable.add(coordsLabel).width(mapSize).padTop(2);
+		mapTable.pack();
+		applyAnchoredPosition();
+	}
+}
 
 function saveMapPosition() {
 	let size = uiUtils.elementSize(mapTable);
@@ -488,16 +568,9 @@ function openSettingsDialog() {
 
 	let sizeLabel = c2.add(L10n('[lightgray]Map Size: [accent]', '[lightgray]Размер карты: [accent]') + mapSize + L10n('px[]', 'пкс[]')).growX().left().pad(2).get();
 	c2.row();
-	c2.slider(50, 1000, 10, mapSize, (s) => {
-		mapSize = Math.round(s);
+	c2.slider(MIN_SIZE, MAX_SIZE, 10, mapSize, (s) => {
+		setMapSize(Math.round(s));
 		sizeLabel.setText(L10n('[lightgray]Map Size: [accent]', '[lightgray]Размер карты: [accent]') + mapSize + L10n('px[]', 'пкс[]'));
-		Core.settings.put('map-size', new java.lang.Integer(mapSize));
-		if (mapTable && mapElem) {
-			mapTable.clearChildren();
-			mapTable.add(mapElem).size(mapSize).row();
-			mapTable.add(coordsLabel).width(mapSize).padTop(2);
-			mapTable.pack();
-		}
 	}).growX().padBottom(6).row();
 
 	let unitLabel = c2.add(L10n('[lightgray]Unit Size: [accent]', '[lightgray]Размер юнитов: [accent]') + Math.floor(unitSize) + L10n('px[]', 'пкс[]')).growX().left().pad(2).get();
