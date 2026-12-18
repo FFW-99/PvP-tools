@@ -3,7 +3,7 @@
 // keep out of turret range and take the least dangerous route.
 // Works on any server: it only sends the normal "move here" unit command.
 const L10n = require('pvp-tools/pvp/i18n');
-const notify = require('pvp-tools/qol/core/logger').notify;
+const notify = (text) => Vars.ui.showInfoToast(text, 2);
 
 const CommandAI = Packages.mindustry.ai.types.CommandAI;
 const Turret = Packages.mindustry.world.blocks.defense.turrets.Turret;
@@ -505,8 +505,22 @@ function buildSettings(root) {
 	root.add(grid).left().row();
 }
 
+function openSettings() {
+	let dialog = new BaseDialog(L10n('Healers follow', 'Хилеры за мной'));
+	dialog.addCloseButton();
+	let root = new Table();
+	root.top().left().margin(10);
+	buildSettings(root);
+	let pane = new ScrollPane(root);
+	pane.setScrollingDisabled(true, false);
+	dialog.cont.add(pane).width(Math.min(Core.scene.getWidth() * 0.95, 460)).height(Math.min(Core.scene.getHeight() * 0.8, 420));
+	dialog.show();
+}
+
+require('pvp-tools/pvp/settings').register('healers', openSettings);
+
 module.exports = {
 	isEnabled: () => enabled,
 	toggle: () => setEnabled(!enabled),
-	buildSettings: buildSettings,
+	openSettings: openSettings,
 };

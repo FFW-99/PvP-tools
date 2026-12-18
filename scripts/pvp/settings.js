@@ -6,6 +6,7 @@ const sections = {};
 const ORDER = [
 	['autofill', 'Автозаправка', 'download'],
 	['drill', 'Автобур', 'production'],
+	['healers', 'Хилеры за мной', 'units'],
 	['eui', 'extended UI (схемы, HP)', 'paste'],
 	['qol', 'QoL Control', 'logic'],
 ];

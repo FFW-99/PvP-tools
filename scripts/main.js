@@ -2,7 +2,7 @@
 // Loaded first so that parts loaded later get it from the require cache.
 require('pvp-tools/pvp/i18n');
 
-const parts = ['qol/main', 'eui/main', 'drill/main', 'pvp/hud'];
+const parts = ['qol/main', 'eui/main', 'drill/main', 'pvp/healers', 'pvp/hud'];
 
 parts.forEach(part => {
 	try {
