@@ -2,6 +2,7 @@ const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
 const interceptor = require('pvp-tools/qol/core/interceptor');
 const uiUtils = require('pvp-tools/qol/ui/utils');
+const healers = require('pvp-tools/qol/features/healers');
 
 let setup = false;
 let hudTable = null;
@@ -685,6 +686,10 @@ function buildGeneralSettings(table, dialog, createCard) {
 	}).growX().padBottom(6).row();
 
 	table.row();
+
+	// 2b. Healers escort
+	let hCard = createCard(table, L10n('Healers follow', 'Хилеры за мной'), 'ff79c6');
+	healers.buildSettings(hCard);
 
 	// 3. Quick Actions Card
 	let actCard = table.table(Styles.black6).growX().padBottom(2).get();

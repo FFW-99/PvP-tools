@@ -464,13 +464,8 @@ Events.on(WorldLoadEvent, () => {
 	dangers = [];
 });
 
-function openSettings() {
-	let dialog = new BaseDialog(L10n('Healers follow', 'Хилеры за мной'));
-	dialog.addCloseButton();
-
-	let root = new Table();
-	root.top().left().margin(10);
-
+// Fills a table with the healers' controls; used by the "Units" settings dialog.
+function buildSettings(root) {
 	root.add(L10n(
 		'[lightgray]Select fighting and healing units together: healers stay behind the fighters, away from enemy turrets, and take the safest route. Without a selection they follow you.[]',
 		'[lightgray]Выделите вместе боевых и лечащих юнитов: хилеры держатся за спиной боевых, вдали от вражеских турелей, и идут по самому безопасному пути. Без выделения они следуют за вами.[]'
@@ -509,30 +504,17 @@ function openSettings() {
 		if (col % 6 === 0) grid.row();
 	}));
 	root.add(grid).left().row();
-
-	let pane = new ScrollPane(root);
-	pane.setScrollingDisabled(true, false);
-	dialog.cont.add(pane).width(Math.min(Core.scene.getWidth() * 0.95, 460)).height(Math.min(Core.scene.getHeight() * 0.8, 420));
-	dialog.show();
 }
 
 interceptor.add('healers', (args) => {
 	let sub = args[1] ? args[1].toLowerCase() : '';
-	if (sub === 'ui' || sub === 'settings' || sub === 's') openSettings();
-	else if (sub === '1' || sub === 'on') setEnabled(true);
+	if (sub === '1' || sub === 'on') setEnabled(true);
 	else if (sub === '0' || sub === 'off') setEnabled(false);
 	else setEnabled(!enabled);
 });
 
-require('pvp-tools/qol/core/settings-ui').register(
-	'features/healers',
-	L10n('Healers follow', 'Хилеры за мной'),
-	openSettings,
-	{ menuSafe: true }
-);
-
 module.exports = {
 	isEnabled: () => enabled,
 	toggle: () => setEnabled(!enabled),
-	openSettings: openSettings,
+	buildSettings: buildSettings,
 };
