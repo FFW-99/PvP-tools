@@ -12,7 +12,7 @@ const JInt = java.lang.Integer;
 const JStr = java.lang.String;
 
 let enabled = Core.settings.getBool('pvp-healers-on', false);
-let distance = Core.settings.getInt('pvp-healers-dist', 5); // tiles behind the player
+let distPct = Core.settings.getInt('pvp-healers-pct', 70); // preferred distance, % of the unit's own range
 let keepAway = Core.settings.getBool('pvp-healers-away', true); // stay on the far side from enemies
 let disabledTypes = {};
 try {
@@ -36,7 +36,7 @@ let dangersAge = 999;
 
 function save() {
 	Core.settings.put('pvp-healers-on', new JBool(enabled));
-	Core.settings.put('pvp-healers-dist', new JInt(distance));
+	Core.settings.put('pvp-healers-pct', new JInt(distPct));
 	Core.settings.put('pvp-healers-away', new JBool(keepAway));
 	Core.settings.put('pvp-healers-off', new JStr(JSON.stringify(disabledTypes)));
 	if (typeof Core.settings.forceSave === 'function') Core.settings.forceSave();
@@ -145,11 +145,14 @@ function headingOf(cx, cy, vx, vy, team) {
 // but not farther than `reach` from the group so healing keeps working.
 function chooseSpot(sample, cx, cy, head, flying) {
 	let behind = Math.atan2(-head.y, -head.x);
-	let reach = (distance + 8) * 8;
+	// every unit type has its own range: wait at distPct% of it, but may drop back to 95%
+	let range = unitRange(sample);
+	let rmin = Math.max(24, range * distPct / 100);
+	let rmax = Math.max(rmin, range * 0.95);
 	let best = null;
 	let bestCost = 1e9;
 	for (let ring = 0; ring < 4; ring++) {
-		let rad = distance * 8 + ring * (reach - distance * 8) / 3;
+		let rad = rmin + ring * (rmax - rmin) / 3;
 		for (let k = -6; k <= 6; k++) {
 			let ang = behind + (k * Math.PI) / 6;
 			let x = cx + Math.cos(ang) * rad;
@@ -163,7 +166,20 @@ function chooseSpot(sample, cx, cy, head, flying) {
 			}
 		}
 	}
-	return best || { x: cx - head.x * distance * 8, y: cy - head.y * distance * 8, danger: 0 };
+	return best || { x: cx - head.x * rmin, y: cy - head.y * rmin, danger: 0 };
+}
+
+function unitRange(u) {
+	let r = 0;
+	try {
+		r = u.type.maxRange;
+	} catch (e) {}
+	if (!(r > 0)) {
+		try {
+			r = u.range();
+		} catch (e) {}
+	}
+	return r > 0 ? r : 12 * 8;
 }
 
 // Cheapest route through the grid, where tiles under enemy guns cost much more.
@@ -406,10 +422,11 @@ Events.run(Trigger.update, () => {
 	let head = headingOf(ax, ay, avx, avy, team);
 
 	// separate air / ground / water units: each kind has its own safe spot and route
-	let kinds = { air: [], ground: [], naval: [] };
+	let kinds = {};
 	for (let i = 0; i < healers.length; i++) {
 		let u = healers[i];
-		let k = u.isFlying() ? 'air' : u instanceof Packages.mindustry.gen.WaterMovec ? 'naval' : 'ground';
+		let k = (u.isFlying() ? 'air' : u instanceof Packages.mindustry.gen.WaterMovec ? 'naval' : 'ground') + '|' + u.type.name;
+		if (!kinds[k]) kinds[k] = [];
 		kinds[k].push(u);
 	}
 
@@ -419,7 +436,7 @@ Events.run(Trigger.update, () => {
 	for (let k in kinds) {
 		let list = kinds[k];
 		if (list.length === 0) continue;
-		let flying = k === 'air';
+		let flying = k.indexOf('air|') === 0;
 		let spot = chooseSpot(list[0], ax, ay, head, flying);
 
 		let ids = list.map((u) => u.id);
@@ -476,11 +493,15 @@ function buildSettings(root) {
 		save();
 	}).left().pad(3).row();
 
-	let distLabel = root.add(L10n('[lightgray]Distance behind: [accent]', '[lightgray]Дистанция позади: [accent]') + distance + L10n(' tiles[]', ' блоков[]')).left().pad(2).get();
+	let pctText = () =>
+		L10n('[lightgray]Distance: [accent]', '[lightgray]Дистанция: [accent]') +
+		distPct +
+		L10n('% of each unit\'s own range[]', '% от радиуса самого юнита[]');
+	let distLabel = root.add(pctText()).left().pad(2).get();
 	root.row();
-	root.slider(2, 14, 1, distance, (v) => {
-		distance = Math.round(v);
-		distLabel.setText(L10n('[lightgray]Distance behind: [accent]', '[lightgray]Дистанция позади: [accent]') + distance + L10n(' tiles[]', ' блоков[]'));
+	root.slider(30, 95, 5, distPct, (v) => {
+		distPct = Math.round(v);
+		distLabel.setText(pctText());
 		save();
 		lastTarget = null;
 	}).growX().padBottom(8).row();
