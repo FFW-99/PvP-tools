@@ -4,7 +4,6 @@
 // Works on any server: it only sends the normal "move here" unit command.
 const L10n = require('pvp-tools/pvp/i18n');
 const notify = require('pvp-tools/qol/core/logger').notify;
-const interceptor = require('pvp-tools/qol/core/interceptor');
 
 const CommandAI = Packages.mindustry.ai.types.CommandAI;
 const Turret = Packages.mindustry.world.blocks.defense.turrets.Turret;
@@ -505,13 +504,6 @@ function buildSettings(root) {
 	}));
 	root.add(grid).left().row();
 }
-
-interceptor.add('healers', (args) => {
-	let sub = args[1] ? args[1].toLowerCase() : '';
-	if (sub === '1' || sub === 'on') setEnabled(true);
-	else if (sub === '0' || sub === 'off') setEnabled(false);
-	else setEnabled(!enabled);
-});
 
 module.exports = {
 	isEnabled: () => enabled,
