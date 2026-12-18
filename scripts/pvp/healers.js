@@ -5,8 +5,8 @@
 const L10n = require('pvp-tools/pvp/i18n');
 const notify = (text) => Vars.ui.showInfoToast(text, 2);
 
-const CommandAI = Packages.mindustry.ai.types.CommandAI;
-const Turret = Packages.mindustry.world.blocks.defense.turrets.Turret;
+const CommandAIClass = Packages.mindustry.ai.types.CommandAI;
+const TurretClass = Packages.mindustry.world.blocks.defense.turrets.Turret;
 const JBool = java.lang.Boolean;
 const JInt = java.lang.Integer;
 const JStr = java.lang.String;
@@ -52,7 +52,7 @@ function isHealer(u, team) {
 function isEligibleHealer(u, team, me) {
 	if (u === me || !isHealer(u, team)) return false;
 	if (disabledTypes[u.type.name]) return false;
-	return u.controller() instanceof CommandAI;
+	return u.controller() instanceof CommandAIClass;
 }
 
 function collectDangers(cx, cy, team) {
@@ -61,7 +61,7 @@ function collectDangers(cx, cy, team) {
 	try {
 		Vars.indexer.allBuildings(cx, cy, range, cons((b) => {
 			if (b.team === team || b.team === Team.derelict) return;
-			if (!(b.block instanceof Turret)) return;
+			if (!(b.block instanceof TurretClass)) return;
 			let ok = true;
 			try {
 				ok = b.hasAmmo();
@@ -388,7 +388,7 @@ Events.run(Trigger.update, () => {
 	if (escort.length > 0 && selectedHealers.length > 0) {
 		for (let i = 0; i < selectedHealers.length; i++) {
 			let u = selectedHealers[i];
-			if (!disabledTypes[u.type.name] && u.controller() instanceof CommandAI) healers.push(u);
+			if (!disabledTypes[u.type.name] && u.controller() instanceof CommandAIClass) healers.push(u);
 		}
 	} else {
 		Groups.unit.each(cons((u) => {
