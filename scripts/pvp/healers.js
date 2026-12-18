@@ -506,10 +506,11 @@ function buildSettings(root) {
 }
 
 function openSettings() {
-	let dialog = new BaseDialog(L10n('Healers follow', 'Хилеры за мной'));
+	let dialog = new BaseDialog(L10n('Units', 'Юниты'));
 	dialog.addCloseButton();
 	let root = new Table();
 	root.top().left().margin(10);
+	root.add(L10n('[accent]Healers follow[]', '[accent]Хилеры за мной[]')).left().padBottom(6).row();
 	buildSettings(root);
 	let pane = new ScrollPane(root);
 	pane.setScrollingDisabled(true, false);
