@@ -580,7 +580,13 @@ function collectPowerBlocks(bar) {
 				if (b.block.consPower != null) cons = b.block.consPower.requestedPower(b) * 60;
 			} catch (e) {}
 			let battery = b.block.consPower != null && b.block.consPower.buffered;
-			out.push({ b: b, net: prod - cons, battery: battery, size: b.block.size });
+			// starved = the grid does not cover its demand, so this consumer is under-powered
+			let sat = 1;
+			try {
+				sat = graphs[gi].getSatisfaction();
+			} catch (e) {}
+			let starved = !battery && cons > 0.01 && sat < 0.99;
+			out.push({ b: b, net: prod - cons, battery: battery, starved: starved, size: b.block.size });
 		}
 	}
 	return out;
@@ -615,11 +621,12 @@ Events.run(Trigger.draw, () => {
 		let half = r.size * 4;
 		if (Math.abs(b.x - cam.position.x) > cam.width / 2 + half || Math.abs(b.y - cam.position.y) > cam.height / 2 + half) continue;
 
-		let col = r.battery ? Color.cyan : (r.net > 0.01 ? Color.green : (r.net < -0.01 ? Color.scarlet : Color.gray));
-		Lines.stroke(1.2);
-		Draw.color(col, 0.9);
+		// red only where power is really missing; powered consumers are orange
+		let col = r.battery ? Color.cyan : (r.net > 0.01 ? Color.green : (r.net < -0.01 ? (r.starved ? Color.scarlet : Color.orange) : Color.gray));
+		Lines.stroke(r.starved ? 1.6 : 1.0);
+		Draw.color(col, r.starved ? 1 : 0.7);
 		Lines.rect(b.x - half, b.y - half, half * 2, half * 2);
-		Draw.color(col, 0.18);
+		Draw.color(col, r.starved ? 0.28 : 0.1);
 		Fill.rect(b.x, b.y, half * 2, half * 2);
 
 		if (labels < 250 && Math.abs(r.net) > 0.01) {
