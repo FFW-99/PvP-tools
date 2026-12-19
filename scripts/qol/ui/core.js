@@ -575,18 +575,30 @@ function collectPowerBlocks(bar) {
 			if (!b || !b.block) continue;
 			let prod = 0;
 			let cons = 0;
+			let nominalCons = 0;
+			let nominalProd = 0;
 			try {
-				if (b.block.outputsPower) prod = b.getPowerProduction() * 60;
-				if (b.block.consPower != null) cons = b.block.consPower.requestedPower(b) * 60;
+				if (b.block.outputsPower) {
+					prod = b.getPowerProduction() * 60;
+					if (b.block.powerProduction) nominalProd = b.block.powerProduction * 60;
+				}
+				if (b.block.consPower != null) {
+					cons = b.block.consPower.requestedPower(b) * 60;
+					if (!b.block.consPower.buffered) nominalCons = b.block.consPower.usage * 60;
+				}
 			} catch (e) {}
 			let battery = b.block.consPower != null && b.block.consPower.buffered;
-			// starved = the grid does not cover its demand, so this consumer is under-powered
+			// grid satisfaction: 0 when nothing is produced, so every consumer of a dead grid is "starved"
 			let sat = 1;
 			try {
 				sat = graphs[gi].getSatisfaction();
 			} catch (e) {}
-			let starved = !battery && cons > 0.01 && sat < 0.99;
-			out.push({ b: b, net: prod - cons, battery: battery, starved: starved, size: b.block.size });
+			let demand = Math.max(cons, nominalCons);
+			let starved = !battery && demand > 0.01 && sat < 0.99;
+			// a generator that currently gives nothing (no fuel, no sun...)
+			let deadGen = b.block.outputsPower && !battery && prod < 0.01 && nominalProd > 0.01;
+			let net = prod - (cons > 0.01 ? cons : (starved ? nominalCons : 0));
+			out.push({ b: b, net: net, battery: battery, starved: starved, deadGen: deadGen, size: b.block.size });
 		}
 	}
 	return out;
@@ -614,27 +626,59 @@ Events.run(Trigger.draw, () => {
 	font.setUseIntegerPositions(false);
 	font.getData().setScale(0.22 / scl);
 
+	let pointers = [];
 	for (let i = 0; i < powerBlocks.length; i++) {
 		let r = powerBlocks[i];
 		let b = r.b;
 		if (!b || b.dead || b.tile == null || b.tile.build !== b) continue;
 		let half = r.size * 4;
-		if (Math.abs(b.x - cam.position.x) > cam.width / 2 + half || Math.abs(b.y - cam.position.y) > cam.height / 2 + half) continue;
+		let important = r.starved || r.deadGen;
+		if (Math.abs(b.x - cam.position.x) > cam.width / 2 + half || Math.abs(b.y - cam.position.y) > cam.height / 2 + half) {
+			// off screen: remember problem blocks for an edge pointer
+			if (important) pointers.push({ b: b, r: r, d: Mathf.dst(b.x, b.y, cam.position.x, cam.position.y) });
+			continue;
+		}
 
-		// red only where power is really missing; powered consumers are orange
-		let col = r.battery ? Color.cyan : (r.net > 0.01 ? Color.green : (r.net < -0.01 ? (r.starved ? Color.scarlet : Color.orange) : Color.gray));
-		Lines.stroke(r.starved ? 1.6 : 1.0);
-		Draw.color(col, r.starved ? 1 : 0.7);
+		// red = power really missing; yellow = generator giving nothing; orange = powered consumer
+		let col = r.battery ? Color.cyan
+			: r.deadGen ? Color.yellow
+			: r.net > 0.01 ? Color.green
+			: r.starved ? Color.scarlet
+			: r.net < -0.01 ? Color.orange
+			: Color.gray;
+		Lines.stroke(important ? 1.8 : 1.0);
+		Draw.color(col, important ? 1 : (col === Color.gray ? 0.35 : 0.7));
 		Lines.rect(b.x - half, b.y - half, half * 2, half * 2);
-		Draw.color(col, r.starved ? 0.28 : 0.1);
+		Draw.color(col, important ? 0.3 : 0.1);
 		Fill.rect(b.x, b.y, half * 2, half * 2);
 
-		if (labels < 250 && Math.abs(r.net) > 0.01) {
+		if (labels < 250 && (Math.abs(r.net) > 0.01 || important)) {
 			labels++;
-			let txt = (r.net > 0 ? '+' : '') + formatNum(Math.round(r.net));
+			let txt = r.deadGen ? '0' : (r.net > 0 ? '+' : '') + formatNum(Math.round(r.net));
 			font.setColor(col);
 			font.draw(txt, b.x, b.y + half + 5, 0, AlignCenter, false);
 		}
+	}
+
+	// edge pointers to the nearest problem blocks that are outside the screen
+	pointers.sort((p, q) => p.d - q.d);
+	let hw = cam.width / 2 - 18,
+		hh = cam.height / 2 - 18;
+	for (let i = 0; i < Math.min(8, pointers.length); i++) {
+		let pt = pointers[i];
+		let dx = pt.b.x - cam.position.x,
+			dy = pt.b.y - cam.position.y;
+		let t = Math.min(hw / Math.max(Math.abs(dx), 0.001), hh / Math.max(Math.abs(dy), 0.001), 1);
+		let px = cam.position.x + dx * t,
+			py = cam.position.y + dy * t;
+		let col = pt.r.deadGen ? Color.yellow : Color.scarlet;
+		let len = Math.sqrt(dx * dx + dy * dy);
+		Draw.color(col, 0.95);
+		Fill.circle(px, py, 3.5);
+		Lines.stroke(1.5);
+		Lines.line(px, py, px + (dx / len) * 12, py + (dy / len) * 12);
+		font.setColor(col);
+		font.draw(Math.round(pt.d / 8) + '', px, py - 5, 0, AlignCenter, false);
 	}
 
 	font.getData().setScale(oldScale);
