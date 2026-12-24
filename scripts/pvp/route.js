@@ -7,6 +7,8 @@
 // Serpulo: bridges (11 items/s) instead of conveyors (5 items/s).
 // Erekir: ducts, laid as a staircase.
 
+const Belts = require("pvp-tools/pvp/belts");
+
 const DX = [1, 0, -1, 0];
 const DY = [0, 1, 0, -1];
 
@@ -179,6 +181,36 @@ function search(start, startRot, isFree, isGoal, box, bridges) {
     return { path: path, exit: found.exit };
 }
 
+// Phase conveyors need power: power nodes along the route, one beside the path at most every
+// 5 tiles (node laser range is 6). A placed node links itself to nodes and consumers in range.
+function placeNodes(path, out, occupied, team) {
+    let used = {};
+    out.forEach(p => footprint(p).forEach(c => { used[key(c[0], c[1])] = true; }));
+    path.forEach(p => { used[key(p.x, p.y)] = true; });
+    let last = null;
+    for (let i = 0; i < path.length; i++) {
+        let p = path[i];
+        if (last != null && Math.abs(p.x - last.x) + Math.abs(p.y - last.y) < 5 && i < path.length - 1) continue;
+        let spot = null;
+        for (let r = 1; r <= 2 && spot == null; r++) {
+            for (let ox = -r; ox <= r && spot == null; ox++) {
+                for (let oy = -r; oy <= r && spot == null; oy++) {
+                    if (Math.max(Math.abs(ox), Math.abs(oy)) !== r) continue;
+                    let nx = p.x + ox, ny = p.y + oy;
+                    let k = key(nx, ny);
+                    if (used[k] || occupied[k]) continue;
+                    if (!Build.validPlace(Blocks.powerNode, team, nx, ny, 0)) continue;
+                    spot = { x: nx, y: ny };
+                }
+            }
+        }
+        if (spot == null) continue;
+        used[key(spot.x, spot.y)] = true;
+        out.push(new BuildPlan(spot.x, spot.y, 0, Blocks.powerNode));
+        last = spot;
+    }
+}
+
 // Returns extra plans (possibly empty). Never throws.
 function extend(plans, team) {
     try {
@@ -196,11 +228,15 @@ function extend(plans, team) {
         let maxDist = Core.settings.getInt("pvp-route-range", 50);
         if (core == null || core.dist > maxDist) return [];
 
-        let erekir = belts[0].block instanceof Packages.mindustry.world.blocks.distribution.Duct
-            && !(belts.some(p => p.block instanceof Packages.mindustry.world.blocks.distribution.Conveyor));
-        let bridges = !erekir && setting("pvp-route-bridges", true)
-            && Blocks.itemBridge.isPlaceable() && Blocks.conveyor.isPlaceable();
-        let belt = erekir ? Blocks.duct : Blocks.conveyor;
+        // belt of the route: the user's choice; a plain belt of the family the drills already use
+        let belt = Belts.chosenBelt();
+        let planDuct = belts[0].block instanceof Packages.mindustry.world.blocks.distribution.Duct;
+        if (Belts.isDuctFamily(belt) !== planDuct) belt = belts[0].block;
+        // bridges only in "auto" belt mode (Serpulo); an explicitly chosen belt (plastanium...) replaces them
+        let bridgeBlock = Belts.chosenBridge();
+        let bridges = Belts.isAuto() && !Belts.isDuctFamily(belt) && setting("pvp-route-bridges", true)
+            && Belts.available(bridgeBlock) && Blocks.conveyor.isPlaceable();
+        let placeBlock = bridges ? bridgeBlock : belt;
 
         let box = {
             x0: Math.max(0, Math.min(end.x, core.build.tileX()) - 15),
@@ -214,7 +250,7 @@ function extend(plans, team) {
         function isFree(x, y) {
             let k = key(x, y);
             if (freeCache[k] !== undefined) return freeCache[k];
-            let ok = !occupied[k] && Build.validPlace(belt, team, x, y, 0);
+            let ok = !occupied[k] && Build.validPlace(placeBlock, team, x, y, 0);
             freeCache[k] = ok;
             return ok;
         }
@@ -258,7 +294,7 @@ function extend(plans, team) {
         for (let i = 1; i < path.length; i++) {
             let last = nodes[nodes.length - 1];
             let corner = i + 1 < path.length && path[i + 1].d !== path[i].d;
-            let far = Math.abs(path[i].x - path[last].x) + Math.abs(path[i].y - path[last].y) >= 4;
+            let far = Math.abs(path[i].x - path[last].x) + Math.abs(path[i].y - path[last].y) >= bridgeBlock.range;
             if (corner || far || i === path.length - 1) nodes.push(i);
         }
         for (let n = 0; n < nodes.length; n++) {
@@ -268,8 +304,9 @@ function extend(plans, team) {
                 let b = path[nodes[n + 1]];
                 cfg = new Point2(b.x - a.x, b.y - a.y);
             }
-            out.push(new BuildPlan(a.x, a.y, 0, Blocks.itemBridge, cfg));
+            out.push(new BuildPlan(a.x, a.y, 0, bridgeBlock, cfg));
         }
+        if (Belts.needsPower(bridgeBlock)) placeNodes(path, out, occupied, team);
         return out;
     } catch (e) {
         Log.err("[PvP-tools] route: " + e + (e.stack ? "\n" + e.stack : ""));

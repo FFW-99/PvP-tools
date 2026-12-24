@@ -1,5 +1,6 @@
 "use strict";
 
+const Belts = require("pvp-tools/pvp/belts");
 const pvpSettings = require("pvp-tools/pvp/settings");
 const Direction = require("pvp-tools/drill/direction");
 const BridgeDrill = require("pvp-tools/drill/bridgeDrill");
@@ -195,6 +196,39 @@ function registerSettings() {
             sub.checkPref(bundle.get("auto-drill.settings.place-water-extractor-and-power-nodes"), true);
             sub.checkPref(bundle.get("auto-drill.settings.place-conveyor-routing"), true);
         });
+
+        addDivider();
+        addDesc("Ленты и мосты");
+        // one row of icons per setting; only unlocked blocks are offered
+        function addChoiceRow(title, settingKey, getList) {
+            settingsTable.labelWrap(title).fillX().padTop(4).get().setWrap(true);
+            settingsTable.row();
+            let row = new Table();
+            row.left();
+            function fill() {
+                row.clearChildren();
+                let current = Core.settings.getString(settingKey, "auto");
+                let autoBtn = row.button("Авто", Styles.togglet, run(function() {
+                    Core.settings.put(settingKey, new java.lang.String("auto"));
+                    fill();
+                })).size(70, 48).pad(2).get();
+                autoBtn.setChecked(current === "auto");
+                let list = getList();
+                for (let i = 0; i < list.length; i++) {
+                    (function(block) {
+                        let btn = row.button(new TextureRegionDrawable(block.uiIcon), Styles.clearTogglei, 36, run(function() {
+                            Core.settings.put(settingKey, new java.lang.String(block.name));
+                            fill();
+                        })).size(48).pad(2).get();
+                        btn.setChecked(current === block.name);
+                    })(list[i]);
+                }
+            }
+            fill();
+            settingsTable.add(row).left().row();
+        }
+        addChoiceRow("Лента (модули буров и трасса к ядру). «Авто» — мосты на Serpulo; выбранная лента строит трассу сама. Пластан — только трасса, в модуле берётся титановый.", "pvp-belt", Belts.availableBelts);
+        addChoiceRow("Мост (трасса к ядру в режиме «Авто»). Фазовый требует энергию: мод ставит рядом узлы питания.", "pvp-bridge", Belts.availableBridges);
 
         addDivider();
         addDesc("Плазменный бур");

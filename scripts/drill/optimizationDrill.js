@@ -1,6 +1,7 @@
 "use strict";
 
 const Util = require("pvp-tools/drill/util");
+const Belts = require("pvp-tools/pvp/belts");
 
 // Conveyor routing tuning (laser / airblast fills only).
 const ROUTING_TARGET_RADIUS = 24;
@@ -365,7 +366,7 @@ function tryBridgeJump(bounds, stub, team, allPlans, beltPos, placed, w, h, x0, 
 function placeConveyorRouting(selection, team, allPlans) {
     if (selection.length === 0) return;
 
-    let belt = Util.useDuct() ? Blocks.duct : Blocks.conveyor;
+    let belt = Belts.moduleBelt();
 
     // bounding box of every drill footprint, plus a margin so belts can reach open ground
     let minX = 0;

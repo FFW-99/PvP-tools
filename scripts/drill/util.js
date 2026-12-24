@@ -1,6 +1,7 @@
 "use strict";
 
 const Route = require("pvp-tools/pvp/route");
+const Belts = require("pvp-tools/pvp/belts");
 
 let DEBUG = false;
 
@@ -249,21 +250,8 @@ function getConnectedTiles(tile, maxTiles) {
     return tiles;
 }
 
-/**
- * Belt type for drill routing. Erekir duct moves 15 items/s (Serpulo titanium conveyor 10/s),
- * so with "prefer Erekir" on, it is used wherever it can be placed (also on custom maps).
- */
-function useDuct() {
-    try {
-        if (!Core.settings.getBool("pvp-prefer-duct", true)) return false;
-        return Blocks.duct.isPlaceable() && Blocks.duct.environmentBuildable();
-    } catch (e) {
-        return false;
-    }
-}
-
 module.exports = {
-    useDuct: useDuct,
+    useDuct: Belts.useDuct,
     get DEBUG() { return DEBUG; },
     set DEBUG(v) { DEBUG = !!v; },
     isWithinWorld: isWithinWorld,
