@@ -7,6 +7,7 @@ const ORDER = [
 	['autofill', 'Автозаправка', 'download'],
 	['drill', 'Автобур', 'production'],
 	['healers', 'Юниты', 'units'],
+	['controls', 'Управление', 'settings'],
 	['eui', 'extended UI (схемы, HP)', 'paste'],
 	['qol', 'QoL Control', 'logic'],
 ];
