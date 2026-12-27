@@ -41,6 +41,19 @@ function getActivePrefixes() {
 	return result.length > 0 ? result : ['!'];
 }
 
+// Russian / Ukrainian keyboard layout -> the same physical keys in the Latin layout,
+// so "!сщку сдуфк" works as "!core clear".
+var LAYOUT_FROM = 'йцукенгшщзхъфывапролджэячсмитьбюёіїєґ';
+var LAYOUT_TO = "qwertyuiop[]asdfghjkl;'zxcvbnm,.`s]'\\";
+function fromLayout(text) {
+	var out = '';
+	for (var i = 0; i < text.length; i++) {
+		var idx = LAYOUT_FROM.indexOf(text.charAt(i));
+		out += idx >= 0 ? LAYOUT_TO.charAt(idx) : text.charAt(i);
+	}
+	return out;
+}
+
 function handleCommand(msg) {
 	if (!msg) return false;
 	var raw = cleanColors(msg);
@@ -84,6 +97,19 @@ function handleCommand(msg) {
 	if (args.length === 0) return false;
 
 	var cmd = ('' + args[0]).toLowerCase();
+
+	// command typed in the wrong layout: convert it, and the lowercase Cyrillic words after it
+	// (options like "clear"); capitalised words and text with other characters stay as typed
+	if (!commands.hasOwnProperty(cmd) && /[а-яёіїєґ]/.test(cmd)) {
+		var converted = fromLayout(cmd);
+		if (commands.hasOwnProperty(converted)) {
+			args[0] = converted;
+			cmd = converted;
+			for (var a = 1; a < args.length; a++) {
+				if (/^[а-яёіїєґ.,;'\[\]\/-]+$/.test(args[a])) args[a] = fromLayout(args[a]);
+			}
+		}
+	}
 
 	if (commands.hasOwnProperty(cmd)) {
 		try {

@@ -598,7 +598,7 @@ function collectPowerBlocks(bar) {
 			// a generator that currently gives nothing (no fuel, no sun...)
 			let deadGen = b.block.outputsPower && !battery && prod < 0.01 && nominalProd > 0.01;
 			let net = prod - (cons > 0.01 ? cons : (starved ? nominalCons : 0));
-			out.push({ b: b, net: net, battery: battery, starved: starved, deadGen: deadGen, size: b.block.size });
+			out.push({ b: b, net: net, battery: battery, starved: starved, deadGen: deadGen, size: b.block.size, active: b.block.consPower != null || !!b.block.outputsPower });
 		}
 	}
 	return out;
@@ -609,7 +609,7 @@ Events.run(Trigger.draw, () => {
 	if (!bar || !bar.hoverTeam || !Vars.state.isGame()) return;
 
 	powerBlocksTimer--;
-	let key = (bar.hoverGraph ? 'g' : 'a') + bar.hoverTeam.id;
+	let key = (bar.hoverGraph ? 'g' + bar.hoverGraph.hashCode() : 'a') + bar.hoverTeam.id;
 	if (powerBlocksTimer <= 0 || key !== powerBlocksKey) {
 		powerBlocksTimer = 20;
 		powerBlocksKey = key;
@@ -627,6 +627,8 @@ Events.run(Trigger.draw, () => {
 	font.getData().setScale(0.22 / scl);
 
 	let pointers = [];
+	let anyOnScreen = false;
+	let nearestOff = null;
 	for (let i = 0; i < powerBlocks.length; i++) {
 		let r = powerBlocks[i];
 		let b = r.b;
@@ -635,9 +637,12 @@ Events.run(Trigger.draw, () => {
 		let important = r.starved || r.deadGen;
 		if (Math.abs(b.x - cam.position.x) > cam.width / 2 + half || Math.abs(b.y - cam.position.y) > cam.height / 2 + half) {
 			// off screen: remember problem blocks for an edge pointer
-			if (important) pointers.push({ b: b, r: r, d: Mathf.dst(b.x, b.y, cam.position.x, cam.position.y) });
+			let od = Mathf.dst(b.x, b.y, cam.position.x, cam.position.y);
+			if (important) pointers.push({ b: b, r: r, d: od });
+			if (nearestOff == null || od < nearestOff.d) nearestOff = { b: b, r: r, d: od };
 			continue;
 		}
+		anyOnScreen = true;
 
 		// red = power really missing; yellow = generator giving nothing; orange = powered consumer
 		let col = r.battery ? Color.cyan
@@ -645,21 +650,30 @@ Events.run(Trigger.draw, () => {
 			: r.net > 0.01 ? Color.green
 			: r.starved ? Color.scarlet
 			: r.net < -0.01 ? Color.orange
-			: Color.gray;
-		Lines.stroke(important ? 1.8 : 1.0);
-		Draw.color(col, important ? 1 : (col === Color.gray ? 0.35 : 0.7));
+			: Color.white;
+		let idle = col === Color.white;
+		Lines.stroke(important ? 1.8 : (idle ? 1.4 : 1.0));
+		Draw.color(col, important || idle ? 1 : 0.7);
 		Lines.rect(b.x - half, b.y - half, half * 2, half * 2);
-		Draw.color(col, important ? 0.3 : 0.1);
+		Draw.color(col, important ? 0.3 : (idle ? 0.18 : 0.1));
 		Fill.rect(b.x, b.y, half * 2, half * 2);
+		// pulsing ring: the hovered grid is easy to spot even when it is just nodes
+		if (powerBlocks.length <= 60) {
+			Draw.color(col, 0.6);
+			Lines.stroke(1.0);
+			Lines.circle(b.x, b.y, half * 1.25 + Mathf.absin(Time.time, 6, 2.5));
+		}
 
-		if (labels < 250 && (Math.abs(r.net) > 0.01 || important)) {
+		if (labels < 250 && (Math.abs(r.net) > 0.01 || important || r.active)) {
 			labels++;
-			let txt = r.deadGen ? '0' : (r.net > 0 ? '+' : '') + formatNum(Math.round(r.net));
+			let txt = r.deadGen || Math.abs(r.net) <= 0.01 ? '0' : (r.net > 0 ? '+' : '') + formatNum(Math.round(r.net));
 			font.setColor(col);
 			font.draw(txt, b.x, b.y + half + 5, 0, AlignCenter, false);
 		}
 	}
 
+	// the grid is completely off screen: always point to its nearest block
+	if (!anyOnScreen && nearestOff != null && pointers.length === 0) pointers.push(nearestOff);
 	// edge pointers to the nearest problem blocks that are outside the screen
 	pointers.sort((p, q) => p.d - q.d);
 	let hw = cam.width / 2 - 18,
@@ -671,7 +685,7 @@ Events.run(Trigger.draw, () => {
 		let t = Math.min(hw / Math.max(Math.abs(dx), 0.001), hh / Math.max(Math.abs(dy), 0.001), 1);
 		let px = cam.position.x + dx * t,
 			py = cam.position.y + dy * t;
-		let col = pt.r.deadGen ? Color.yellow : Color.scarlet;
+		let col = pt.r.deadGen ? Color.yellow : (pt.r.starved ? Color.scarlet : Color.white);
 		let len = Math.sqrt(dx * dx + dy * dy);
 		Draw.color(col, 0.95);
 		Fill.circle(px, py, 3.5);
